@@ -1,201 +1,4467 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><title>自然守护者：抽象版</title><style>
-*{box-sizing:border-box;}
-body{margin:0;padding:0;font-family:sans-serif;background:#f0f7f4;color:#2c3e50;width:100vw;overflow-x:hidden;-webkit-tap-highlight-color:transparent;}
-.screen{display:none;width:90%;max-width:350px;margin:0 auto;padding-top:12vh;text-align:center;position:relative;z-index:10;}
-.screen.active{display:block;}
-h1{font-size:26px;margin:0 0 10px;color:#27ae60;text-shadow: 2px 2px 0px #fff;}
-h2{font-size:14px;font-weight:bold;color:#e67e22;margin:0 0 30px;animation:swing 2s infinite;}
-@keyframes swing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-.btn{background:#27ae60;color:#fff;border:none;padding:14px 0;font-size:16px;border-radius:25px;box-shadow:0 4px 6px rgba(39,174,96,.3);width:80%;margin:20px auto 0;font-weight:bold;display:block;transition:transform 0.1s;}
-.btn:active{transform:scale(.95);}
-.btn:disabled{background:#bdc3c7;box-shadow:none;}
-.header{font-size:14px;font-weight:bold;color:#34495e;margin-bottom:10px;background:#fff;display:inline-block;padding:4px 12px;border-radius:10px;}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>万物生 · Wildgrowth</title>
+<meta name="description" content="一款关于生态修复的卡牌游戏。你不能召唤生命，你只能创造条件，让生命自己来。">
+<meta name="theme-color" content="#f2ece0">
+<style>/* =====================================================================
+   万物生 · Wildgrowth — style.css
+   ===================================================================== */
+
+:root{
+  --paper:    #f2ece0;
+  --paper-2:  #fbf7ed;
+  --paper-3:  #e7dfcd;
+  --ink:      #2e3a2c;
+  --ink-2:    #57664f;
+  --ink-3:    #8d9881;
+  --moss:     #4a5d43;
+  --moss-l:   #7d9269;
+  --clay:     #a9663f;
+  --water:    #5d818a;
+  --gold:     #ad8a34;
+  --line:     rgba(46,58,44,.16);
+  --line-2:   rgba(46,58,44,.28);
+  --shadow:   0 1px 2px rgba(60,55,40,.10), 0 6px 18px -8px rgba(60,55,40,.28);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  --serif: "Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,Georgia,"Times New Roman",serif;
+  --sans:  "Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+
+*{ box-sizing:border-box; }
+html{ background:#e6ddc9; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family:var(--sans);
+  color:var(--ink);
+  background:
+    radial-gradient(120% 90% at 50% 0%, #f7f2e7 0%, #efe8d9 55%, #e6ddc9 100%);
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+body::after{
+  content:"";
+  position:fixed; inset:0; pointer-events:none; z-index:9999;
+  background-image:var(--grain);
+  mix-blend-mode:multiply;
+  opacity:.85;
+}
+.hidden{ display:none !important; }
+button{ font-family:inherit; }
+
+/* ---------------- 布局 ---------------- */
+.app{
+  height:100vh; height:100dvh;
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  grid-template-columns:minmax(0,1fr);
+  min-height:0; max-width:100vw; overflow:hidden;
+}
+
+/* ---------------- 顶栏 ---------------- */
+.topbar{
+  display:flex; align-items:center; gap:28px;
+  padding:7px 24px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg, rgba(255,252,244,.86), rgba(255,252,244,.42));
+  backdrop-filter:blur(3px);
+  position:relative; z-index:20;
+}
+.brand{ display:flex; align-items:baseline; gap:10px; }
+.brand-cn{
+  font-family:var(--serif); font-size:26px; letter-spacing:.22em;
+  color:var(--moss); font-weight:600;
+}
+.brand-latin{
+  font-size:9px; letter-spacing:.34em; color:var(--ink-3);
+  text-transform:uppercase;
+}
+
+.season-clock{
+  display:flex; align-items:center; gap:12px;
+  padding:4px 16px 4px 12px;
+  border:1px solid var(--line); border-radius:2px;
+  background:rgba(255,255,255,.35);
+  position:relative; overflow:hidden;
+}
+.sc-season{
+  font-family:var(--serif); font-size:26px; line-height:1; color:var(--moss);
+  width:32px; text-align:center;
+}
+.s-spring .sc-season{ color:#6d8a4f; }
+.s-summer .sc-season{ color:#b3763a; }
+.s-autumn .sc-season{ color:#a05532; }
+.s-winter .sc-season{ color:#587a86; }
+.sc-meta{ display:flex; flex-direction:column; font-size:11px; color:var(--ink-2); line-height:1.5; }
+.sc-meta .dot{ display:none; }
+.sc-ring{ position:absolute; left:0; bottom:0; height:2px; width:var(--p,0%); background:var(--moss-l); transition:width .5s ease; }
+
+.gauges{ display:flex; gap:22px; margin-left:auto; align-items:center; }
+.gauge{ display:flex; align-items:center; gap:7px; font-size:13px; color:var(--ink-2); }
+.ic{ width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.25; stroke-linecap:round; stroke-linejoin:round; opacity:.75; }
+.g-icon{ display:flex; }
+.g-val{ font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink); min-width:22px; font-size:15px; }
+.g-lab{ font-size:10px; letter-spacing:.16em; color:var(--ink-3); }
+.gauge.water .g-icon{ color:var(--water); }
+.gauge.water .ic, .gauge.vit .ic{ opacity:.9; }
+.g-bar{
+  display:block; width:64px; height:4px; border-radius:2px;
+  background:rgba(46,58,44,.12); overflow:hidden;
+}
+.g-bar i{ display:block; height:100%; width:0; border-radius:2px; transition:width .5s ease; }
+.gauge.water .g-bar i{ background:linear-gradient(90deg,#9fc0c8,#5d818a); }
+.gauge.vit   .g-bar i{ background:linear-gradient(90deg,#a9bd85,#4a5d43); }
+
+/* ---------------- 主舞台 ---------------- */
+.stage{
+  display:grid;
+  grid-template-columns:208px minmax(0,1fr) 272px;
+  gap:22px;
+  padding:16px 26px;
+  width:100%; max-width:1240px; margin:0 auto;
+  min-height:0; min-width:0;
+}
+.board-col{ display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:0; min-width:0; gap:8px; }
+.board-frame{
+  padding:13px;
+  border:1px solid var(--line-2);
+  border-radius:3px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.55), rgba(240,234,219,.35));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7), var(--shadow);
+  position:relative;
+  max-width:100%;
+}
+.board-frame::before{
+  content:"";
+  position:absolute; inset:5px; border:1px solid rgba(46,58,44,.09);
+  border-radius:2px; pointer-events:none;
+}
+.board{
+  display:grid;
+  grid-template-columns:repeat(5, 1fr);
+  grid-template-rows:repeat(5, 1fr);
+  gap:6px;
+  /* JS 会写入 --bs 依据实际可用空间微调；后面的 min() 是兜底，保证永不溢出 */
+  --bsize: min(var(--bs, 420px), 56vh, calc(100vw - 40px));
+  width:var(--bsize);
+  height:var(--bsize);
+  max-width:100%;
+}
+.board-hint{
+  font-size:11.5px; color:var(--ink-3); letter-spacing:.05em;
+  min-height:17px;
+}
+
+/* 情境提示 */
+.tipbar{
+  display:flex; align-items:center; gap:8px;
+  font-size:12px; line-height:1.5; color:var(--ink-2);
+  background:rgba(122,148,96,.10);
+  border-left:2px solid var(--moss-l);
+  padding:6px 12px; min-height:31px; box-sizing:border-box;
+  max-width:min(560px, 94%);
+  opacity:0; transform:translateY(-5px);
+  transition:opacity .35s ease, transform .35s ease;
+}
+.tipbar.show{ opacity:1; transform:none; }
+.tipbar b{ color:var(--moss); font-weight:600; }
+.tip-dot{ width:5px; height:5px; border-radius:50%; background:var(--moss-l); flex:0 0 5px; }
+
+/* 天气粒子 */
+.weather{
+  position:absolute; inset:0; overflow:hidden; pointer-events:none;
+  z-index:2; border-radius:2px;
+}
+.weather i{
+  position:absolute; top:-12%; width:var(--s); height:var(--s);
+  border-radius:50%; opacity:0;
+  animation-duration:var(--d); animation-delay:var(--dl);
+  animation-iteration-count:infinite; animation-timing-function:linear;
+}
+.weather.w-spring i{ background:#e3b0a2; border-radius:60% 40% 55% 45%; animation-name:wfall; }
+.weather.w-summer i{ background:#e6cd86; animation-name:wrise; }
+.weather.w-autumn i{ background:#bb8a52; border-radius:65% 35% 60% 40%; animation-name:wfall; }
+.weather.w-winter i{ background:#ffffff; box-shadow:0 0 4px rgba(255,255,255,.7); animation-name:wfall; }
+
+@keyframes wfall{
+  0%   { top:-10%; opacity:0; transform:translateX(0) rotate(0deg); }
+  12%  { opacity:.62; }
+  85%  { opacity:.45; }
+  100% { top:106%; opacity:0; transform:translateX(22px) rotate(220deg); }
+}
+@keyframes wrise{
+  0%   { top:102%; opacity:0; transform:translateX(0) scale(.7); }
+  20%  { opacity:.5; }
+  80%  { opacity:.4; }
+  100% { top:-8%; opacity:0; transform:translateX(-18px) scale(1.2); }
+}
+
+/* ---------------- 地块 ---------------- */
+.tile{
+  position:relative; border-radius:2px; overflow:hidden;
+  cursor:default;
+  transition:transform .18s ease, box-shadow .18s ease, filter .2s ease, opacity .2s ease;
+  outline:1px solid rgba(46,58,44,.10);
+  outline-offset:-1px;
+}
+.t-barren{
+  --terra-bg:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 2px, transparent 2px 13px),
+    radial-gradient(70% 60% at 40% 30%, #ded4bd, #cec2a6);
+}
+.t-grass{
+  --terra-bg: radial-gradient(80% 70% at 50% 20%, #c6d3ab, #a8bb8b);
+}
+.t-loam{
+  --terra-bg:
+    repeating-linear-gradient(70deg, rgba(60,45,25,.05) 0 2px, transparent 2px 9px),
+    radial-gradient(80% 70% at 50% 30%, #b9a482, #9c8663);
+}
+.t-water{
+  --terra-bg: linear-gradient(180deg, #b6ced4, #8fb0b8);
+}
+.t-marsh{
+  --terra-bg:
+    radial-gradient(60% 50% at 30% 70%, rgba(150,195,190,.75), transparent 70%),
+    linear-gradient(180deg, #bccdb0, #94ab92);
+}
+.t-deadwood{
+  --terra-bg:
+    repeating-linear-gradient(100deg, rgba(60,45,25,.06) 0 2px, transparent 2px 11px),
+    linear-gradient(180deg, #cbbca2, #b3a086);
+}
+.tile-bg{ position:absolute; inset:0; background:var(--terra-bg, #ccc); transition:background .6s ease; }
+.tile-art{ position:absolute; inset:0; }
+.tile-art svg{ width:100%; height:100%; display:block; }
+.tile-ui{ position:absolute; inset:0; pointer-events:none; }
+
+.tile.valid{ cursor:pointer; box-shadow:0 0 0 2px rgba(122,148,96,.9), 0 0 18px rgba(122,148,96,.35); z-index:3; }
+.tile.valid.free .tile-bg::after{
+  content:"+"; position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--serif); font-size:20px; color:rgba(74,93,67,.5);
+}
+.tile.valid:hover{ transform:translateY(-2px) scale(1.03); box-shadow:0 0 0 2px var(--moss), 0 6px 20px -4px rgba(74,93,67,.5); z-index:4; }
+.tile.invalid{ opacity:.42; filter:saturate(.4); }
+
+.tile.pop{ animation:pop .5s cubic-bezier(.2,1.5,.4,1); }
+@keyframes pop{
+  0%{ transform:scale(.86); }
+  60%{ transform:scale(1.04); }
+  100%{ transform:scale(1); }
+}
+
+.tile-ui .tv{
+  position:absolute; top:2px; right:4px;
+  font-size:10px; font-weight:700; color:#3c5237;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 0 rgba(255,255,255,.8);
+}
+.tile-ui .hp{
+  position:absolute; bottom:1px; left:4px;
+  font-size:7px; letter-spacing:-.5px; color:#3c5237; opacity:.55;
+}
+.tile-ui .badge-wild{
+  position:absolute; top:2px; left:3px;
+  font-size:8px; padding:0 3px; border-radius:2px;
+  background:rgba(169,102,63,.85); color:#fdf8ee; letter-spacing:.05em;
+}
+
+/* 地块上的插画着色 */
+.tile-art .crt{ color:#37452e; }
+.tile-art .crt.g-woody{ color:#33422b; }
+.tile-art .crt.g-fungus{ color:#5f4f36; }
+.tile-art .crt.g-flower{ color:#5a5232; }
+.tile-art .crt.g-insect{ color:#5d5228; }
+.tile-art .crt.g-animal{ color:#4e4230; }
+.tile-art .crt.g-aquatic{ color:#3f6670; }
+.tile-art .crt.g-pioneer{ color:#4a5a3c; }
+.tile-art .crt path{ stroke-width:2.6; }
+.tile-art .crt .thin{ stroke-width:1.9; }
+.tile-art .crt .soft{ stroke-width:1.2; }
+.tile-art .crt .trunk{ stroke-width:5.6; }
+.tile-art .crt .wash{ fill-opacity:.22; }
+.tile-art .crt .petal{ fill:#b0704a; fill-opacity:.42; stroke:none; }
+.tile-art .crt .core{ fill:#a9663f; opacity:.75; }
+.tile-art .terra{ color:#5a5342; opacity:.62; }
+.tile-art .terra.faint{ opacity:.22; }
+.tile.t-water .tile-art .terra{ color:#4d6f78; opacity:.75; }
+
+/* ---------------- 侧栏 ---------------- */
+.side-col{ display:flex; flex-direction:column; gap:12px; min-height:0; }
+.panel{
+  border:1px solid var(--line);
+  border-radius:3px;
+  background:rgba(255,253,246,.55);
+  padding:10px 12px;
+  min-height:0;
+}
+.panel.grow{ flex:1; display:flex; flex-direction:column; }
+.panel-h{
+  font-family:var(--serif); font-size:12px; letter-spacing:.24em; color:var(--ink-3);
+  padding-bottom:6px; margin-bottom:8px; border-bottom:1px solid var(--line);
+  display:flex; justify-content:space-between;
+}
+.panel-h-sub{ letter-spacing:0; font-size:10px; }
+
+/* 迁徙条件 */
+.visit-list{ display:flex; flex-direction:column; gap:9px; max-height:min(260px, 34vh); overflow-y:auto; padding-right:2px; }
+.vrow{ font-size:11px; }
+.vrow.here{ opacity:.55; }
+.vhead{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:3px; }
+.vname{ font-family:var(--serif); font-size:12.5px; letter-spacing:.1em; color:var(--ink); }
+.vtag{ font-size:9px; color:var(--ink-3); letter-spacing:.08em; }
+.vtag.ready{ color:var(--clay); }
+.vbar{ height:3px; border-radius:2px; background:rgba(46,58,44,.1); overflow:hidden; }
+.vbar i{ display:block; height:100%; background:linear-gradient(90deg,#b9cfa0,#7d9269); transition:width .5s ease; }
+.vrow.ready .vbar i{ background:linear-gradient(90deg,#e0b98a,#a9663f); }
+.vbar i{ transition:width .5s ease; }
+.vneeds{ display:flex; gap:6px; margin-top:3px; flex-wrap:wrap; color:var(--ink-3); }
+.vn{ font-size:9.5px; letter-spacing:.04em; }
+.vn.ok{ color:var(--moss-l); }
+.season-desc{ font-family:var(--serif); font-size:19px; color:var(--moss); letter-spacing:.1em; }
+.season-rules{ margin:8px 0 0; padding-left:16px; font-size:12px; color:var(--ink-2); line-height:1.85; }
+.season-rules li::marker{ color:var(--moss-l); }
+
+.panel.goal .goal-num{
+  display:flex; align-items:baseline; gap:6px;
+  font-family:var(--serif); color:var(--moss);
+}
+.goal-num b{ font-size:34px; font-weight:600; line-height:1; font-variant-numeric:tabular-nums; }
+.goal-num span{ font-size:11px; color:var(--ink-3); letter-spacing:.1em; }
+.goal-bar{
+  height:5px; border-radius:3px; background:rgba(46,58,44,.11);
+  margin:9px 0 6px; overflow:hidden;
+}
+.goal-bar i{
+  display:block; height:100%; width:0; border-radius:3px;
+  background:linear-gradient(90deg,#a9bd85,#4a5d43);
+  transition:width .6s cubic-bezier(.2,.9,.3,1);
+}
+.goal-meta{ display:flex; justify-content:space-between; font-size:10.5px; color:var(--ink-3); letter-spacing:.06em; }
+
+.log{ overflow-y:auto; font-size:12px; line-height:1.7; color:var(--ink-2); padding-right:4px; }
+.log-row{ display:flex; gap:7px; padding:2px 0; border-bottom:1px dotted rgba(46,58,44,.08); }
+.log-s{
+  flex:0 0 14px; text-align:center; font-family:var(--serif);
+  color:var(--ink-3); font-size:11px;
+}
+.log-row b{ color:var(--moss); font-weight:600; }
+.log-row.good span:last-child{ color:#5f7a4a; }
+.log-row.bad  span:last-child{ color:var(--clay); }
+.log-row.visit span:last-child{ color:#a06436; }
+
+.panel-actions{ display:flex; flex-direction:column; gap:6px; }
+.act-row{ display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+.btn{
+  border:1px solid var(--line-2); background:rgba(255,255,255,.5);
+  color:var(--ink); padding:9px 14px; border-radius:2px; cursor:pointer;
+  font-size:13px; letter-spacing:.06em; transition:all .16s ease;
+}
+.btn.sm{ padding:7px 2px; font-size:11px; letter-spacing:.04em; }
+.btn:hover{ background:#fff; border-color:var(--moss-l); }
+.btn.primary{
+  background:linear-gradient(180deg,#5c7151,#48593f);
+  color:#f7f3e6; border-color:#3d4c35;
+  box-shadow:0 1px 0 rgba(255,255,255,.2) inset, 0 4px 12px -6px rgba(50,60,40,.6);
+}
+.btn.primary:hover{ background:linear-gradient(180deg,#68805a,#52654a); }
+.btn.ghost{ flex:1; }
+.btn.link{ background:none; border:none; color:var(--ink-3); text-decoration:underline; padding:6px; }
+.btn kbd{
+  font-family:var(--sans); font-size:9px; opacity:.55; margin-left:6px;
+  border:1px solid rgba(255,255,255,.35); border-radius:2px; padding:0 3px;
+}
+.btn.big{ padding:14px 40px; font-size:16px; letter-spacing:.2em; }
+
+/* 环境音开关 */
+.btn-sound{
+  width:28px; height:28px; flex:0 0 28px;
+  border-radius:50%; border:1px solid var(--line-2);
+  background:rgba(255,255,255,.45); color:var(--moss);
+  font-size:13px; line-height:1; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:all .18s ease;
+}
+.btn-sound:hover{ background:#fff; border-color:var(--moss-l); }
+.btn-sound.off{ color:var(--ink-3); opacity:.5; }
+.btn-sound.off::after{
+  content:""; position:absolute; width:16px; height:1px; background:currentColor;
+  transform:rotate(-45deg);
+}
+.btn-sound{ position:relative; }
+
+/* ---------------- 手牌 ---------------- */
+.handbar{
+  border-top:1px solid var(--line);
+  background:linear-gradient(180deg, rgba(240,233,219,.4), rgba(228,219,201,.75));
+  padding:6px 24px 10px;
+  position:relative; z-index:10;
+}
+.hand-meta{
+  display:flex; gap:8px; font-size:10px; letter-spacing:.16em;
+  color:var(--ink-3); margin-bottom:5px;
+}
+.hand-meta .dot{ opacity:.5; }
+.hand{
+  display:flex; gap:9px; justify-content:center; align-items:flex-end;
+  min-height:196px;
+  overflow-x:auto; overflow-y:visible; padding-top:12px;
+  scrollbar-width:thin;
+}
+
+.card{
+  position:relative; flex:0 0 auto;
+  width:128px; height:184px;
+  background:
+    linear-gradient(180deg, rgba(255,253,246,.99), rgba(246,240,226,.99));
+  border:1px solid var(--line-2);
+  border-radius:3px;
+  box-shadow:0 1px 2px rgba(60,55,40,.12), 0 8px 20px -12px rgba(60,55,40,.5);
+  cursor:pointer; overflow:hidden;
+  transition:transform .18s cubic-bezier(.2,1.2,.4,1), box-shadow .18s ease, opacity .2s;
+  display:flex; flex-direction:column;
+  padding:7px 8px 6px;
+  user-select:none;
+}
+.card::before{
+  content:""; position:absolute; inset:3px; border:1px solid rgba(46,58,44,.10);
+  border-radius:2px; pointer-events:none;
+}
+.card:hover{
+  transform:translateY(-12px) rotate(-.6deg);
+  box-shadow:0 2px 4px rgba(60,55,40,.14), 0 22px 34px -18px rgba(60,55,40,.6);
+  z-index:5;
+}
+.card.sel{
+  transform:translateY(-16px);
+  box-shadow:0 0 0 2px var(--moss), 0 18px 30px -14px rgba(60,55,40,.55);
+  z-index:6;
+}
+.card.broke{ opacity:.55; filter:grayscale(.55); cursor:not-allowed; }
+.card.broke:hover{ transform:none; }
+.card.basic{ border-style:dashed; background:linear-gradient(180deg, rgba(255,253,246,.6), rgba(238,232,218,.6)); }
+.card.basic.sel{ box-shadow:0 0 0 2px var(--clay); }
+
+.card-top{ display:flex; justify-content:space-between; height:20px; align-items:flex-start; }
+.card-cost{
+  font-family:var(--serif); font-size:14px; font-weight:700;
+  color:#8a6a1f; line-height:1;
+  background:radial-gradient(circle at 50% 40%, #f6e3a8, #e8cd81);
+  border:1px solid rgba(140,110,40,.4);
+  width:20px; height:20px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset;
+}
+.card-cost.free{ color:#4a6b3a; background:radial-gradient(circle at 50% 40%, #dcecc4, #b9d49a); border-color:rgba(74,107,58,.4); }
+.card-nut{ font-size:11px; color:#7a6a4a; letter-spacing:.05em; }
+
+.card-art{
+  flex:1; min-height:0; margin:3px 0 5px;
+  display:flex; align-items:center; justify-content:center;
+  border:1px solid rgba(46,58,44,.13);
+  border-radius:2px;
+  background:
+    radial-gradient(120% 90% at 50% 100%, rgba(122,148,96,.09), transparent 70%),
+    rgba(255,255,255,.42);
+  position:relative; overflow:hidden;
+}
+.card-art::after{
+  content:""; position:absolute; inset:0;
+  background:var(--grain); opacity:.5; pointer-events:none;
+}
+.card-art svg{ width:100%; height:100%; position:relative; z-index:1; }
+.cardimg{ color:#3f5136; }
+.cardimg path{ stroke-width:2.7; }
+.cardimg .thin{ stroke-width:2.1; }
+.cardimg .soft{ stroke-width:1.5; }
+.cardimg .trunk{ stroke-width:5.2; }
+.cardimg .wash{ fill-opacity:.16; }
+.card.g-woody .cardimg{ color:#394a2f; }
+.card.g-fungus .cardimg{ color:#6b5a3d; }
+.card.g-insect .cardimg{ color:#6a5a2c; }
+.card.g-animal .cardimg{ color:#5d4f3c; }
+.card.g-aquatic .cardimg{ color:#456a72; }
+.card.g-terrain .cardimg{ color:#6a5c45; }
+.card.g-spell .cardimg{ color:#4e6b52; }
+.card.basic .cardimg{ color:#7a705a; }
+
+.card-name{
+  font-family:var(--serif); font-size:14px; letter-spacing:.08em; color:var(--ink);
+  text-align:center; line-height:1.25;
+}
+.card-latin{
+  font-size:8px; font-style:italic; text-align:center; color:var(--ink-3);
+  letter-spacing:.04em; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.card-desc{
+  font-size:9.8px; line-height:1.42; color:var(--ink-2);
+  text-align:center; min-height:42px;
+  display:flex; align-items:center; justify-content:center;
+}
+.card-kind{
+  font-size:7.5px; letter-spacing:.2em; color:var(--ink-3); text-align:center;
+  border-top:1px solid rgba(46,58,44,.10); padding-top:3px; margin-top:1px;
+}
+
+/* ---------------- SVG 插画通用 ---------------- */
+.art path{ fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.art .thin{ stroke-width:1.5; }
+.art .mid{ stroke-width:2.2; }
+.art .soft{ stroke-width:1; opacity:.34; stroke-dasharray:none; }
+.art .trunk{ stroke-width:4.6; }
+.art .wash{ fill:currentColor; fill-opacity:.13; stroke:none; }
+.art .wash.leaf{ stroke:currentColor; stroke-width:1.15; fill-opacity:.15; opacity:.85; }
+.art .crown{ fill:currentColor; fill-opacity:.10; stroke:currentColor; stroke-width:1.9; }
+.art .mass{ fill:currentColor; fill-opacity:.14; stroke:none; }
+.art .wing{ fill:currentColor; fill-opacity:.2; stroke:currentColor; stroke-width:1.3; }
+.art .petal{ fill-opacity:.28; }
+.art .core{ fill:currentColor; stroke:none; opacity:.6; }
+.art .dot{ fill:currentColor; stroke:none; opacity:.38; }
+.art .glow{ fill:#e8cf86; stroke:none; opacity:.22; }
+.art .fillbody{ fill:currentColor; fill-opacity:.16; stroke:currentColor; stroke-width:2.2; }
+.art circle.soft, .art circle.thin, .art ellipse { stroke:currentColor; }
+.art .thin, .art .soft { fill:none; }
+.art ellipse.petal{ stroke:none; }
+.art circle.core, .art circle.dot, .art circle.glow{ stroke:none; }
+
+/* ---------------- 标题页 ---------------- */
+.title{
+  position:fixed; inset:0; z-index:100;
+  display:flex; align-items:center; justify-content:center;
+  background:
+    radial-gradient(90% 70% at 50% 10%, #faf6e9 0%, #efe8d6 60%, #e2d8c1 100%);
+  transition:opacity .7s ease, transform .7s ease;
+}
+.title.gone{ opacity:0; transform:scale(1.03); pointer-events:none; }
+.title-inner{ text-align:center; max-width:780px; padding:0 24px; position:relative; }
+.title-art{ width:min(780px, 92vw); margin:0 auto -14px; }
+.title-svg{ width:100%; height:auto; display:block; }
+.title-svg .ink path{ fill:none; stroke:#4a5d43; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.title-svg .ink .thin{ stroke-width:1.5; }
+.title-svg .ink .mid{ stroke-width:2.2; }
+.title-svg .ink .soft{ stroke-width:1; opacity:.34; }
+.title-svg .ink .trunk{ stroke-width:4.6; }
+.title-svg .ink .wash{ fill:#4a5d43; fill-opacity:.13; stroke:none; }
+.title-svg .ink .petal{ fill-opacity:.28; }
+.title-svg .ink .core{ fill:#4a5d43; stroke:none; opacity:.6; }
+.title-svg .ink .dot{ fill:#4a5d43; stroke:none; opacity:.38; }
+.title-svg .ink .fillbody{ fill:#4a5d43; fill-opacity:.16; stroke:#4a5d43; }
+.title-svg .ink .crown{ fill:#4a5d43; fill-opacity:.10; stroke:#4a5d43; stroke-width:1.9; }
+.title-svg .ink .mass{ fill:#4a5d43; fill-opacity:.14; stroke:none; }
+.title-svg .ink .wing{ fill:#4a5d43; fill-opacity:.2; stroke:#4a5d43; stroke-width:1.3; }
+.title-svg .ink circle.core, .title-svg .ink circle.dot{ stroke:none; }
+
+.title h1{
+  font-family:var(--serif); font-size:clamp(48px, 8vw, 76px);
+  letter-spacing:.34em; text-indent:.34em; margin:6px 0 2px;
+  color:var(--moss); font-weight:600;
+  text-shadow:0 1px 0 rgba(255,255,255,.7);
+}
+.title-latin{
+  font-size:10px; letter-spacing:.62em; text-indent:.62em; color:var(--ink-3);
+  margin:0 0 26px;
+}
+.title-line{
+  font-family:var(--serif); font-size:clamp(14px,1.7vw,17px); line-height:2.1;
+  color:var(--ink-2); margin:0 0 26px; letter-spacing:.1em;
+}
+.title-goals{ display:flex; justify-content:center; gap:44px; margin-bottom:30px; }
+.title-goals div{ display:flex; flex-direction:column; align-items:center; gap:2px; }
+.title-goals b{ font-family:var(--serif); font-size:26px; color:var(--moss); font-weight:600; }
+.title-goals span{ font-size:10px; letter-spacing:.24em; color:var(--ink-3); }
+.title-inner .btn.link{ display:block; margin:10px auto 0; font-size:12px; }
+
+/* ---------------- 季节转场 ---------------- */
+.flash{
+  position:fixed; inset:0; z-index:190; pointer-events:none;
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; transition:opacity .35s ease;
+}
+.flash.show{ opacity:1; }
+.flash-inner{ text-align:center; transform:translateY(0); }
+.flash.show .flash-inner{ animation:flashIn .9s cubic-bezier(.2,.9,.3,1); }
+@keyframes flashIn{
+  0%{ opacity:0; transform:scale(.82); }
+  25%{ opacity:1; transform:scale(1); }
+  75%{ opacity:1; }
+  100%{ opacity:0; transform:scale(1.04); }
+}
+.flash-cn{
+  font-family:var(--serif); font-size:clamp(92px, 16vw, 168px); line-height:1;
+  color:var(--moss); opacity:.13; letter-spacing:.1em;
+}
+.flash-name{
+  font-family:var(--serif); font-size:15px; letter-spacing:.5em;
+  color:var(--moss); opacity:.5; margin-top:-14px;
+}
+
+/* ---------------- toast ---------------- */
+.toasts{
+  position:fixed; left:50%; transform:translateX(-50%); bottom:220px;
+  z-index:200; display:flex; flex-direction:column-reverse; align-items:center; gap:6px;
+  pointer-events:none;
+}
+.toast{
+  font-size:12.5px; letter-spacing:.06em;
+  background:rgba(38,46,34,.9); color:#f4efe0;
+  padding:7px 16px; border-radius:2px;
+  opacity:0; transform:translateY(8px);
+  transition:all .3s cubic-bezier(.2,1.2,.4,1);
+  max-width:70vw; text-align:center;
+  box-shadow:0 8px 22px -10px rgba(0,0,0,.6);
+}
+.toast.in{ opacity:1; transform:translateY(0); }
+.toast.visit{ background:rgba(140,86,42,.94); }
+.toast.gain{ background:rgba(62,84,52,.94); }
+.toast.bad{ background:rgba(126,58,42,.94); }
+
+/* ---------------- 弹窗 ---------------- */
+.modal{
+  position:fixed; inset:0; z-index:300;
+  background:rgba(45,50,40,.35);
+  backdrop-filter:blur(2px);
+  display:flex; align-items:center; justify-content:center;
+  padding:24px;
+}
+.modal-box{
+  background:linear-gradient(180deg,#fbf8ef,#f2ebda);
+  border:1px solid var(--line-2); border-radius:3px;
+  max-width:880px; width:100%; max-height:86vh; overflow-y:auto;
+  padding:28px 32px;
+  box-shadow:0 30px 70px -30px rgba(30,35,25,.7);
+  position:relative;
+}
+.modal-box .x{
+  position:absolute; top:10px; right:14px;
+  background:none; border:none; font-size:22px; color:var(--ink-3);
+  cursor:pointer; line-height:1; padding:6px;
+}
+.modal-box .x:hover{ color:var(--ink); }
+.modal-box h2{
+  font-family:var(--serif); font-size:24px; letter-spacing:.2em; color:var(--moss);
+  margin:0 0 6px; font-weight:600;
+}
+.modal-box h3{
+  font-family:var(--serif); font-size:13px; letter-spacing:.2em; color:var(--ink-3);
+  margin:22px 0 10px; border-bottom:1px solid var(--line); padding-bottom:6px;
+  font-weight:400;
+}
+.gd-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.gd-card{
+  display:flex; gap:10px; padding:9px 10px;
+  border:1px solid var(--line); border-radius:2px;
+  background:rgba(255,255,255,.32);
+}
+.gd-card.locked{ opacity:.62; }
+.gd-art{
+  flex:0 0 46px; height:56px; display:flex; align-items:center; justify-content:center;
+  color:#3f5136;
+}
+.gd-art svg{ width:100%; height:100%; }
+.gd-art .qmark{ font-family:var(--serif); font-size:26px; color:var(--ink-3); }
+.gd-body{ min-width:0; }
+.gd-name{ font-family:var(--serif); font-size:14px; letter-spacing:.06em; }
+.gd-name i{ font-size:9px; color:var(--ink-3); letter-spacing:.02em; }
+.gd-desc{ font-size:11px; line-height:1.6; color:var(--ink-2); margin-top:2px; }
+.gd-fact{ font-size:10px; line-height:1.5; color:var(--ink-3); margin-top:3px; font-style:italic; }
+.guide-sub{ font-size:11px; color:var(--ink-3); margin:0; letter-spacing:.08em; }
+
+.howto ol{ padding-left:20px; font-size:13.5px; line-height:2; color:var(--ink-2); }
+.howto li b{ color:var(--moss); }
+.howto-tip{
+  margin-top:18px; padding:10px 14px; font-size:12px; color:var(--ink-2);
+  border-left:2px solid var(--moss-l); background:rgba(122,148,96,.08); line-height:1.7;
+}
+
+.result{ text-align:center; }
+.result-stars{ font-size:30px; letter-spacing:.3em; color:#c2a04a; margin-bottom:8px; }
+.result h2{ letter-spacing:.26em; font-size:28px; }
+.result-vit{
+  font-family:var(--serif); font-size:60px; color:var(--moss); line-height:1.1;
+  margin:6px 0 18px;
+}
+.result-vit span{ font-size:11px; letter-spacing:.3em; color:var(--ink-3); display:block; }
+.result-grid{ display:flex; justify-content:center; gap:24px; margin:16px 0 20px; flex-wrap:wrap; }
+.result-grid div{ display:flex; flex-direction:column; gap:2px; }
+.result-grid b{ font-family:var(--serif); font-size:22px; color:var(--moss); }
+.result-grid span{ font-size:10px; letter-spacing:.16em; color:var(--ink-3); }
+.result-note{ font-family:var(--serif); font-size:13px; color:var(--ink-2); letter-spacing:.1em; }
+.result-actions{ margin-top:22px; }
+
+/* ---------------- 响应式 ---------------- */
+@media (max-width: 1180px){
+  .stage{ grid-template-columns:minmax(0,1fr) 258px; gap:18px; padding:14px 18px; }
+  .side-col.left{ display:none; }
+}
+@media (max-width: 900px){
+  .stage{ grid-template-columns:minmax(0,1fr); }
+  .side-col.right{ display:none; }
+}
+@media (max-width: 720px){
+  .app{ grid-template-rows:auto 1fr auto; }
+  .topbar{ gap:10px; padding:8px 12px; flex-wrap:wrap; }
+  .brand-latin{ display:none; }
+  .brand-cn{ font-size:19px; letter-spacing:.12em; }
+  .gauges{ gap:12px; }
+  .g-lab{ display:none; }
+  .g-bar{ width:36px; }
+  .season-clock{ padding:2px 10px; }
+  .stage{ padding:8px 10px; gap:8px; }
+  .board-frame{ padding:7px; }
+  .board{ gap:4px; }
+  .hand{ justify-content:flex-start; min-height:170px; }
+  .card{ width:108px; height:162px; transform-origin:bottom center; }
+  .card-desc{ min-height:34px; font-size:9px; }
+  .card-name{ font-size:12.5px; }
+  .handbar{ padding:6px 10px 8px; }
+  .gd-grid{ grid-template-columns:1fr; }
+  .toasts{ bottom:196px; }
+  .modal-box{ padding:20px 18px; }
+}
+@media (max-height: 760px) and (min-width: 900px){
+  .card{ height:178px; width:122px; }
+  .hand{ min-height:190px; }
+}
+
+/* =====================================================================
+   以下为 v0.3 新增：开场讲解 / 地形图例 / 浮动说明 / 结算动画 / 音乐开关
+   ===================================================================== */
+
+/* ---------------- 浮动说明 ---------------- */
+.tip-layer{
+  position:fixed; left:0; top:0; z-index:600;
+  pointer-events:none; opacity:0;
+  transition:opacity .14s ease;
+  will-change:transform;
+}
+.tip-layer.show{ opacity:1; }
+.tipcard{
+  width:250px; padding:11px 13px;
+  background:linear-gradient(180deg, rgba(253,250,242,.99), rgba(246,240,228,.99));
+  border:1px solid var(--line-2); border-radius:3px;
+  box-shadow:0 14px 34px -16px rgba(40,45,30,.6), 0 2px 6px rgba(40,45,30,.08);
+  font-size:11.5px; line-height:1.6; color:var(--ink-2);
+}
+.tt-head{
+  font-family:var(--serif); font-size:14.5px; letter-spacing:.08em; color:var(--moss);
+  display:flex; justify-content:space-between; align-items:baseline;
+  border-bottom:1px solid var(--line); padding-bottom:5px; margin-bottom:6px;
+}
+.tt-head span{ font-family:var(--sans); font-size:9.5px; letter-spacing:.18em; color:var(--ink-3); }
+.tt-cr{ font-family:var(--serif); font-size:13px; color:var(--ink); margin-bottom:3px; }
+.tt-cr i{ font-size:9px; color:var(--ink-3); margin-left:4px; }
+.tt-desc{ color:var(--ink-2); }
+.tt-row{ margin-top:5px; font-size:10.5px; color:var(--ink-3); }
+.tt-row b{ color:var(--moss); }
+.tt-tips{ display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+.tt-tips span{
+  font-size:9.5px; padding:1px 6px; border-radius:2px;
+  background:rgba(122,148,96,.13); color:var(--ink-2);
+}
+.tt-can{ margin-top:6px; font-size:10px; color:var(--ink-3); }
+.tt-can i{
+  font-style:normal; color:var(--moss-l); margin-right:4px;
+  border:1px solid rgba(122,148,96,.4); border-radius:2px; padding:0 3px; font-size:9px;
+}
+.tt-fact{ margin-top:6px; font-size:10px; font-style:italic; color:var(--ink-3); }
+
+/* ---------------- 卡牌飞行 ---------------- */
+.flyghost{
+  position:fixed; z-index:650; pointer-events:none;
+  display:flex; align-items:center; justify-content:center;
+  color:#3f5136; opacity:.95;
+  transition:transform .5s cubic-bezier(.3,.9,.3,1), opacity .5s ease;
+  transform-origin:center center;
+}
+.flyghost svg{ width:100%; height:100%; }
+
+/* ---------------- 开场讲解 ---------------- */
+.intro{
+  position:fixed; inset:0; z-index:250;
+  display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(90% 70% at 50% 40%, rgba(250,246,236,.97), rgba(230,222,204,.99));
+  transition:opacity .4s ease, transform .4s ease;
+}
+.intro.gone{ opacity:0; transform:scale(1.02); pointer-events:none; }
+.intro-card{
+  width:min(540px, 92vw); padding:26px 32px 24px;
+  background:linear-gradient(180deg,#fdfaf1,#f3ecdb);
+  border:1px solid var(--line-2); border-radius:3px;
+  box-shadow:0 30px 70px -34px rgba(40,45,30,.6);
+  text-align:center;
+  animation:introIn .45s cubic-bezier(.2,1,.4,1);
+}
+@keyframes introIn{
+  from{ opacity:0; transform:translateY(14px) scale(.985); }
+  to{ opacity:1; transform:none; }
+}
+.intro-visual{
+  height:130px; display:flex; align-items:center; justify-content:center;
+  margin-bottom:14px;
+}
+.intro-card h2{
+  font-family:var(--serif); font-size:23px; letter-spacing:.18em;
+  color:var(--moss); margin:0 0 10px; font-weight:600;
+}
+.intro-text{ font-size:13.5px; line-height:1.85; color:var(--ink-2); margin:0 0 6px; }
+.intro-text b{ color:var(--moss); font-weight:600; }
+.intro-sub{ font-size:12.5px; line-height:1.8; color:var(--ink-3); margin:0 0 14px; }
+.intro-dots{ display:flex; gap:7px; justify-content:center; margin-bottom:16px; }
+.intro-dots i{ width:5px; height:5px; border-radius:50%; background:rgba(46,58,44,.18); transition:all .3s; }
+.intro-dots i.on{ background:var(--moss-l); width:16px; border-radius:3px; }
+.intro-actions{ display:flex; gap:10px; justify-content:center; }
+.intro-actions .btn{ min-width:104px; }
+.intro-actions .btn.ghost{ flex:0 0 auto; }
+
+/* 讲解里的示意图形 */
+.mini-grid{
+  display:grid; grid-template-columns:repeat(5, 20px); grid-template-rows:repeat(5, 20px);
+  gap:3px; transform:rotate(-1.2deg);
+}
+.mg-cell{
+  position:relative; border-radius:1px; background:var(--terra-bg, #d3c8b0);
+  box-shadow:inset 0 0 0 1px rgba(46,58,44,.10);
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+}
+.mg-art{ width:100%; height:100%; color:#3f5136; display:block; }
+.mg-art path{ fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.mg-art .thin{ stroke-width:2.2; }
+.mg-art .soft{ stroke-width:1.4; opacity:.3; }
+.mg-art .trunk{ stroke-width:6; }
+.mg-art .wash{ fill:currentColor; fill-opacity:.16; stroke:none; }
+.mg-art .mass{ fill:currentColor; fill-opacity:.18; stroke:none; }
+.mg-art .crown{ fill:currentColor; fill-opacity:.12; stroke:currentColor; stroke-width:2.4; }
+.mg-art .wing{ fill:currentColor; fill-opacity:.22; stroke:currentColor; stroke-width:1.8; }
+.mg-art .petal{ fill:#b0704a; fill-opacity:.4; stroke:none; }
+.mg-art .core{ fill:#a9663f; stroke:none; }
+.mg-art .dot{ fill:currentColor; stroke:none; opacity:.4; }
+.mg-art circle.core, .mg-art circle.dot{ stroke:none; }
+
+.tut-flow, .tut-visit{ display:flex; align-items:center; gap:10px; }
+.tut-cell{
+  width:52px; height:52px; border-radius:2px; overflow:hidden;
+  background:var(--terra-bg, #d3c8b0);
+  box-shadow:inset 0 0 0 1px rgba(46,58,44,.14);
+}
+.tut-arrow{
+  font-family:var(--serif); font-size:11px; color:var(--ink-3); letter-spacing:.06em;
+  white-space:nowrap;
+}
+.tut-res{ display:flex; gap:26px; }
+.tut-res div{ display:flex; flex-direction:column; align-items:center; gap:3px; }
+.tut-res b{ font-family:var(--serif); font-size:13px; color:var(--moss); letter-spacing:.1em; }
+.tut-res i{ font-style:normal; font-size:10px; color:var(--ink-3); }
+.tr-ic .ic{ width:22px; height:22px; stroke-width:1.2; color:var(--moss); }
+.tr-ic.nut .ic{ color:#a9882f; }
+.tr-ic.wat .ic{ color:var(--water); }
+.tv-item{
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:8px 12px; border:1px solid var(--line); border-radius:2px;
+  background:rgba(255,255,255,.35);
+}
+.tv-item span{ width:44px; height:44px; display:block; }
+.tv-item em{ font-style:normal; font-size:10px; color:var(--ink-3); letter-spacing:.06em; }
+.tv-item.arrive{ border-color:rgba(169,102,63,.4); background:rgba(169,102,63,.07); }
+.tv-item.arrive em{ color:var(--clay); }
+
+/* ---------------- 季节结算 ---------------- */
+.sres{
+  position:fixed; inset:0; z-index:180;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(40,45,35,0);
+  transition:background .3s ease;
+  cursor:pointer;
+}
+.sres.show{ background:rgba(40,45,35,.14); }
+.sres-card{
+  min-width:290px; padding:16px 34px 18px; text-align:center;
+  background:linear-gradient(180deg,#fdfaf1,#f2ebda);
+  border:1px solid var(--line-2); border-radius:3px;
+  box-shadow:0 30px 64px -30px rgba(30,35,25,.65);
+  opacity:0; transform:translateY(16px) scale(.96);
+  transition:opacity .32s ease, transform .38s cubic-bezier(.2,1.1,.4,1);
+}
+.sres.show .sres-card{ opacity:1; transform:none; }
+.sres-head{
+  font-family:var(--serif); font-size:15px; letter-spacing:.24em; color:var(--moss);
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+}
+.sres-head i{ font-style:normal; font-size:9.5px; letter-spacing:.14em; color:var(--ink-3); }
+.sres-main{ display:flex; align-items:center; justify-content:center; gap:22px; margin:10px 0 4px; }
+.sres-big{ display:flex; flex-direction:column; align-items:center; }
+.sres-big b{
+  font-family:var(--serif); font-size:46px; line-height:1; color:var(--moss);
+  font-weight:600; font-variant-numeric:tabular-nums;
+}
+.sres-big span{ font-size:9.5px; letter-spacing:.24em; color:var(--ink-3); margin-top:2px; }
+.sres-side{ display:flex; flex-direction:column; gap:4px; font-size:11px; letter-spacing:.06em; }
+.sres-side .up{ color:#5f7a4a; }
+.sres-side .down{ color:var(--clay); }
+.sres-events{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
+.sres-events .ev{
+  font-size:10px; padding:1px 8px; border-radius:2px;
+  background:rgba(46,58,44,.07); color:var(--ink-2); letter-spacing:.04em;
+}
+.sres-events .ev.good{ background:rgba(169,102,63,.13); color:var(--clay); }
+.sres-events .ev.bad{ background:rgba(150,60,40,.13); color:#8c3f2c; }
+
+/* ---------------- 地形图例 ---------------- */
+.lg-list{ display:flex; flex-direction:column; gap:9px; margin-top:14px; }
+.lg-row{ display:flex; gap:12px; padding:9px 10px; border:1px solid var(--line); border-radius:2px; background:rgba(255,255,255,.3); }
+.lg-swatch{
+  flex:0 0 40px; height:40px; border-radius:2px;
+  background:var(--terra-bg, #ccc);
+  box-shadow:inset 0 0 0 1px rgba(46,58,44,.14);
+}
+.lg-body{ min-width:0; flex:1; }
+.lg-head{ display:flex; align-items:baseline; gap:8px; }
+.lg-head b{ font-family:var(--serif); font-size:14px; letter-spacing:.1em; color:var(--ink); }
+.lg-head span{ font-size:9.5px; letter-spacing:.18em; color:var(--moss-l); }
+.lg-note{ font-size:11px; color:var(--ink-2); margin-top:2px; line-height:1.6; }
+.lg-tips{ display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
+.lg-tips span{ font-size:9.5px; padding:1px 6px; border-radius:2px; background:rgba(122,148,96,.13); color:var(--ink-2); }
+.lg-can{ margin-top:5px; font-size:10px; color:var(--ink-3); }
+.lg-can i{ font-style:normal; color:var(--moss-l); margin-right:4px; border:1px solid rgba(122,148,96,.4); border-radius:2px; padding:0 3px; font-size:9px; }
+
+/* ---------------- 结算动画 ---------------- */
+.result{ position:relative; }
+.result-petals{
+  position:absolute; left:0; right:0; top:-28px; bottom:0;
+  overflow:hidden; pointer-events:none; z-index:0;
+}
+.result-petals i{
+  position:absolute; top:-10%; width:var(--s); height:var(--s);
+  background:#ddb0a0; border-radius:60% 40% 55% 45%; opacity:0;
+  animation:wfall var(--d) linear infinite; animation-delay:var(--dl);
+}
+.result > *{ position:relative; z-index:1; }
+.result-stars{ display:flex; gap:10px; justify-content:center; font-size:34px; margin-bottom:6px; }
+.rstar{
+  color:#cdbb8e;
+  animation:starPop .6s cubic-bezier(.2,1.6,.4,1) both;
+  display:inline-block;
+}
+.rstar.on{ color:#c2a04a; text-shadow:0 2px 10px rgba(194,160,74,.45); }
+@keyframes starPop{
+  0%   { opacity:0; transform:scale(.2) rotate(-30deg); }
+  60%  { opacity:1; transform:scale(1.25) rotate(6deg); }
+  100% { opacity:1; transform:scale(1) rotate(0); }
+}
+.result-vit b{
+  font-family:var(--serif); font-size:60px; color:var(--moss); line-height:1.05;
+  font-weight:600; font-variant-numeric:tabular-nums;
+}
+.result-vit{ margin:6px 0 4px; }
+.result-note{ font-size:10.5px; letter-spacing:.16em; color:var(--ink-3); margin:0 0 16px; }
+.result-quote{ font-family:var(--serif); font-size:13px; color:var(--ink-2); letter-spacing:.1em; margin:16px 0 0; }
+
+/* ---------------- 季节氛围（整页微调色） ---------------- */
+body[data-season="spring"]{ --season-tint:rgba(180,205,150,.10); }
+body[data-season="summer"]{ --season-tint:rgba(226,201,120,.13); }
+body[data-season="autumn"]{ --season-tint:rgba(200,140,90,.13); }
+body[data-season="winter"]{ --season-tint:rgba(140,175,190,.15); }
+.app::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:var(--season-tint, transparent);
+  transition:background 1.4s ease;
+}
+.app > *{ position:relative; z-index:1; }
+/* ---------------- 小屏专用 ---------------- */
+.only-mobile{ display:none !important; }
+.mobile-actions{ display:none; }
+
+@media (max-width: 900px){
+  .only-mobile{ display:flex !important; }
+  .mobile-actions{
+    display:flex; gap:8px; align-items:center;
+    padding:6px 10px calc(8px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(238,231,217,.75), rgba(228,219,201,.95));
+    position:relative; z-index:12;
+  }
+  .mobile-actions .btn{ padding:11px 6px; font-size:13px; }
+  .mobile-actions .btn.ghost{ flex:0 0 68px; }
+  .mobile-actions .btn.primary{ flex:1; }
+}
+
+/* =====================================================================
+   v0.4 新增：选卡 / 事件 / 季末浮字 / 前后对比 / 移动抽屉
+   ===================================================================== */
+
+.g-max{ font-size:10px; color:var(--ink-3); margin-left:-3px; font-variant-numeric:tabular-nums; }
+
+/* 季末浮字 */
+.fx-num{
+  position:fixed; z-index:640; pointer-events:none;
+  font-family:var(--serif); font-size:15px; font-weight:600;
+  color:#3e5a34; text-shadow:0 1px 0 rgba(255,255,255,.9), 0 2px 8px rgba(255,255,255,.7);
+  transform:translate(-50%, 0);
+  animation:fxRise 1.15s cubic-bezier(.2,.9,.3,1) forwards;
+}
+@keyframes fxRise{
+  0%   { opacity:0; transform:translate(-50%, 4px) scale(.8); }
+  18%  { opacity:1; transform:translate(-50%, -4px) scale(1.05); }
+  70%  { opacity:.95; }
+  100% { opacity:0; transform:translate(-50%, -26px) scale(1); }
+}
+
+/* 选卡 */
+.draft{
+  position:fixed; inset:0; z-index:280;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(40,45,35,.34); backdrop-filter:blur(3px);
+  opacity:0; transition:opacity .26s ease;
+}
+.draft.in{ opacity:1; }
+.draft-inner{
+  text-align:center; padding:24px 28px 20px;
+  transform:translateY(12px); transition:transform .32s cubic-bezier(.2,1,.4,1);
+}
+.draft.in .draft-inner{ transform:none; }
+.draft-title{
+  font-family:var(--serif); font-size:20px; letter-spacing:.24em; color:#f4efe0;
+  display:flex; flex-direction:column; gap:6px; align-items:center; margin-bottom:18px;
+  text-shadow:0 2px 10px rgba(0,0,0,.35);
+}
+.draft-title span{ font-family:var(--sans); font-size:11px; letter-spacing:.1em; opacity:.72; }
+.draft-cards{ display:flex; gap:14px; justify-content:center; }
+.draft-card{
+  animation:draftIn .44s cubic-bezier(.2,1.2,.4,1) both;
+  transition:transform .2s ease, box-shadow .2s ease, opacity .25s ease;
+}
+.draft-card:nth-child(1){ animation-delay:.05s; }
+.draft-card:nth-child(2){ animation-delay:.13s; }
+.draft-card:nth-child(3){ animation-delay:.21s; }
+@keyframes draftIn{ from{ transform:translateY(10px); opacity:0; } to{ transform:none; opacity:1; } }
+.draft-card:hover{ transform:translateY(-10px) scale(1.03); box-shadow:0 0 0 2px var(--moss), 0 26px 40px -18px rgba(0,0,0,.6); }
+.draft-card.picked{ box-shadow:0 0 0 3px #d8b96a, 0 0 40px rgba(216,185,106,.6); transform:translateY(-12px) scale(1.05); }
+.draft-card.dim{ opacity:.25; filter:grayscale(.7); }
+.draft-actions{ margin-top:16px; }
+.draft-actions .btn{ color:#f1ece0; border-color:rgba(255,255,255,.4); background:rgba(255,255,255,.10); }
+.draft-actions .btn:hover{ background:rgba(255,255,255,.2); }
+
+/* 事件 */
+.event{
+  position:fixed; inset:0; z-index:275;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(40,45,35,.32); backdrop-filter:blur(3px);
+  opacity:0; transition:opacity .26s ease;
+}
+.event.in{ opacity:1; }
+.ev-card{
+  width:min(400px, 90vw); padding:24px 26px 20px;
+  background:linear-gradient(180deg,#fdfaf1,#f1e9d7);
+  border:1px solid var(--line-2); border-radius:3px;
+  box-shadow:0 34px 70px -32px rgba(25,30,20,.75);
+  text-align:center;
+  transform:translateY(14px) scale(.97); opacity:0;
+  transition:transform .34s cubic-bezier(.2,1,.4,1), opacity .3s ease;
+}
+.event.in .ev-card{ transform:none; opacity:1; }
+.ev-art{ height:88px; display:flex; align-items:center; justify-content:center; color:#40522f; margin-bottom:6px; }
+.ev-art svg{ height:100%; }
+.ev-name{
+  font-family:var(--serif); font-size:21px; letter-spacing:.22em; color:var(--moss);
+  margin-bottom:10px;
+}
+.ev-text{ font-size:12.5px; line-height:1.85; color:var(--ink-2); margin-bottom:18px; }
+.ev-opts{ display:flex; flex-direction:column; gap:8px; }
+.ev-opt{
+  display:flex; align-items:center; gap:10px; text-align:left;
+  border:1px solid var(--line-2); border-radius:2px;
+  background:rgba(255,255,255,.5); color:var(--ink);
+  padding:10px 14px; font-size:12.5px; cursor:pointer;
+  transition:all .16s ease; font-family:var(--sans);
+}
+.ev-opt i{
+  font-style:normal; font-family:var(--serif); font-size:11px; letter-spacing:.1em;
+  color:var(--moss); border:1px solid rgba(122,148,96,.5); border-radius:2px;
+  width:18px; height:18px; display:flex; align-items:center; justify-content:center; flex:0 0 18px;
+}
+.ev-opt:hover{ background:#fff; border-color:var(--moss-l); transform:translateX(2px); }
+
+/* 前后对比 */
+.ba{
+  display:flex; align-items:center; justify-content:center; gap:16px;
+  margin:18px 0 20px; flex-wrap:wrap;
+}
+.ba-side{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+.ba-lab{ font-size:9.5px; letter-spacing:.22em; color:var(--ink-3); }
+.ba-sub{ font-size:9.5px; letter-spacing:.06em; color:var(--ink-3); }
+.ba-arrow{ font-family:var(--serif); font-size:18px; color:var(--ink-3); opacity:.6; }
+.mini-grid.lg{ grid-template-columns:repeat(5, 22px); grid-template-rows:repeat(5, 22px); gap:3px; }
+
+/* 移动端详情抽屉 */
+.sheet h2{ display:flex; align-items:baseline; }
+.sheet .sh-goal{
+  font-size:12px; color:var(--ink-2); letter-spacing:.06em;
+  margin:4px 0 6px;
+}
+.sheet .sh-goal b{ font-family:var(--serif); font-size:18px; color:var(--moss); }
+.sheet h3{ margin-top:16px; }
+.visit-list.open, .log.open{ max-height:none; overflow:visible; }
+
+/* 悬停算式 */
+.tt-math{
+  margin-top:5px; font-size:10.5px; color:var(--ink-3);
+  background:rgba(122,148,96,.10); border-radius:2px; padding:3px 7px;
+  line-height:1.6;
+}
+.tt-math b{ color:var(--moss); font-size:12px; }
+
+/* 生长卡的费用样式 */
+.card-cost.alt{
+  width:auto; min-width:24px; padding:0 5px; border-radius:11px;
+  color:#6d5a2a; background:radial-gradient(circle at 50% 40%, #efe2b4, #ddc98a);
+  border-color:rgba(140,110,40,.4); font-size:12px;
+}
+
+@media (max-width: 720px){
+  .draft-cards{ gap:8px; }
+  .draft-card{ width:104px; height:158px; }
+  .draft-card .card-desc{ font-size:9px; min-height:32px; }
+  .ba{ gap:10px; }
+  .mini-grid.lg{ grid-template-columns:repeat(5, 16px); grid-template-rows:repeat(5, 16px); }
+}
+
+/* ---------------- 无障碍：尊重「减少动态效果」 ---------------- */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration:.01ms !important;
+    animation-delay:0ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+}
 </style>
-<style>
-.crisis-card{background:#fff;border:2px dashed #e74c3c;border-radius:15px;padding:15px;margin:10px 0;transition:all 0.3s ease;position:relative;z-index:11;}
-.crisis-title{font-size:18px;color:#e74c3c;margin-bottom:5px;font-weight:bold;}
-.crisis-desc{font-size:12px;color:#7f8c8d;font-weight:bold;}
-.hint-text{font-size:12px;color:#8e44ad;font-weight:bold;margin-bottom:5px;animation:pulse 1s infinite;}
-@keyframes pulse{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
-.cards-container{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:10px;padding:10px 0;}
-.card{width:75px;height:110px;background:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:box-shadow .2s;box-shadow:0 4px 8px rgba(0,0,0,.1);position:relative;overflow:hidden;}
-.card .icon{font-size:32px;margin-top:12px;transition:transform 0.3s;}
-.card .name{font-size:13px;font-weight:bold;color:#34495e;background:#ecf0f1;width:100%;padding:5px 0 1px;position:absolute;bottom:0;text-align:center;transition:all 0.2s;}
-.card .sci{font-size:9px;font-weight:normal;color:#7f8c8d;display:block;margin-top:2px;transform:scale(0.85);}
-.card.selected{box-shadow:0 12px 16px rgba(39,174,96,.4);border:2px solid #27ae60;animation:jelly 0.4s;}
-.card.selected .icon{transform:scale(1.3) rotate(10deg);}
-.card.selected .name{background:#27ae60;color:#fff;}
-.card.selected .sci{color:#e8f8f5;}
-@keyframes jelly{0%{transform:scale(1,1)}30%{transform:scale(1.15,0.85)}40%{transform:scale(0.85,1.15)}50%{transform:scale(1.1,0.9)}100%{transform:scale(1,1)}}
-.card.disabled{opacity:.3;pointer-events:none;filter:grayscale(100%);}
-.feedback{height:20px;font-size:15px;font-weight:bold;}
-.feedback.success{color:#27ae60;}
-.feedback.error{color:#e74c3c;}
-.result-title{font-size:22px;font-weight:bold;color:#8e44ad;}
-.result-score{font-size:40px;font-weight:bold;color:#27ae60;margin:10px 0;}
-.result-desc{font-size:14px;color:#7f8c8d;line-height:1.5;padding:0 10px;margin-bottom:20px;font-weight:bold;position:relative;z-index:2;}
-@keyframes shake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-8px,0) rotate(-2deg)}75%{transform:translate(8px,0) rotate(2deg)}}
-.shake{animation:shake 0.4s;}
-.screen-quake{animation:quake 0.5s ease-in-out;}
-@keyframes quake{0%,100%{transform:translate(0,0)}10%,90%{transform:translate(-10px,5px)}30%,70%{transform:translate(10px,-5px)}50%{transform:translate(-5px,-5px)}}
-.floating-emoji{position:fixed;font-size:40px;pointer-events:none;z-index:999;animation:floatUp 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;}
-@keyframes floatUp{0%{transform:translateY(0) scale(0.5);opacity:1;}50%{transform:translateY(-100px) scale(1.5) rotate(20deg);opacity:1;}100%{transform:translateY(-200px) scale(1) rotate(-20deg);opacity:0;}}
-.canvas-container{position:relative;margin:0 auto 10px;width:150px;height:150px;border-radius:50%;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,0.2);z-index:1;}
-canvas{display:block;}
-</style></head><body>
-  <div id="screen-start" class="screen active">
-<div><h1>自然守护者</h1><h2>⚠️ 警告：前方生态圈精神状态极不稳定 ⚠️</h2></div>
-<button class="btn" onclick="startGame()">开始发疯 (3局)</button>
+</head>
+<body>
+
+<div id="app" class="app hidden">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-cn">万物生</span>
+      <span class="brand-latin">Wildgrowth</span>
+    </div>
+
+    <div class="season-clock" id="seasonClock">
+      <div class="sc-season" id="scSeason">春</div>
+      <div class="sc-meta"><span id="scYear">第 1 年</span><span class="dot">·</span><span id="scTurn">1 / 16 季</span></div>
+      <div class="sc-ring" id="scRing"></div>
+    </div>
+
+    <div class="gauges">
+      <div class="gauge" data-k="sun">
+        <span class="g-icon" id="icSun"></span>
+        <span class="g-val" id="gSun">3</span>
+        <span class="g-max" id="gSunMax">/3</span>
+        <span class="g-lab">光能</span>
+      </div>
+      <div class="gauge" data-k="nut">
+        <span class="g-icon" id="icNut"></span>
+        <span class="g-val" id="gNut">0</span>
+        <span class="g-lab">养分</span>
+      </div>
+      <div class="gauge water">
+        <span class="g-icon" id="icWater"></span>
+        <span class="g-bar"><i id="gWaterFill"></i></span>
+        <span class="g-val" id="gWater">50</span>
+        <span class="g-lab">湿度</span>
+      </div>
+      <div class="gauge only-mobile">
+        <span class="g-icon" id="icLeaf"></span>
+        <span class="g-val" id="gVitM">0</span>
+        <span class="g-lab">繁荣</span>
+      </div>
+      <button class="btn-sound" id="btnSound" title="环境音（M）" aria-label="环境音">♪</button>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <aside class="side-col left">
+      <div class="panel">
+        <div class="panel-h">本季</div>
+        <div class="season-desc" id="seasonDesc"></div>
+        <ul class="season-rules" id="seasonRules"></ul>
+      </div>
+
+      <div class="panel goal">
+        <div class="panel-h">复苏目标</div>
+        <div class="goal-num"><b id="gVit">0</b><span>/ 300</span></div>
+        <div class="goal-bar"><i id="gVitFill"></i></div>
+        <div class="goal-meta"><span id="goalLeft">还剩 16 季</span><span id="goalRate">+0 / 季</span></div>
+      </div>
+    </aside>
+
+    <section class="board-col">
+      <div class="board-frame">
+        <div class="weather" id="weather"></div>
+        <div class="board" id="board"></div>
+      </div>
+      <div class="board-hint" id="boardHint">选一张牌，再点亮一块土地。</div>
+      <div class="tipbar" id="tip"><span class="tip-dot"></span><span id="tipText"></span></div>
+    </section>
+
+    <aside class="side-col right">
+      <div class="panel visit">
+        <div class="panel-h">迁徙条件<span class="panel-h-sub" id="visitCount"></span></div>
+        <div class="visit-list" id="visitList"></div>
+      </div>
+
+      <div class="panel grow">
+        <div class="panel-h">纪事<span class="panel-h-sub" id="logCount"></span></div>
+        <div class="log" id="log"></div>
+      </div>
+
+      <div class="panel-actions">
+        <div class="act-row">
+          <button class="btn ghost sm" id="btnGuide">图鉴</button>
+          <button class="btn ghost sm" id="btnLegend">地形</button>
+          <button class="btn ghost sm" id="btnHowto">玩法</button>
+          <button class="btn ghost sm" id="btnRestart">重来</button>
+        </div>
+        <button class="btn primary" id="btnEnd">结束本季 <kbd>Space</kbd></button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="handbar">
+    <div class="hand-meta">
+      <span id="deckCount">牌库 0</span>
+      <span class="dot">·</span>
+      <span id="discardCount">弃牌 0</span>
+    </div>
+    <div class="hand" id="hand"></div>
+  </footer>
+
+  <!-- 小屏专用操作栏：侧栏隐藏后，这里是唯一能结束本季的入口 -->
+  <div class="mobile-actions">
+    <button class="btn ghost sm" id="btnSheetM">详情</button>
+    <button class="btn ghost sm" id="btnLegendM">地形</button>
+    <button class="btn primary" id="btnEndM">结束本季</button>
+  </div>
+
 </div>
 
-<div id="screen-game" class="screen">
-<div class="header">进度：<span id="progress">0</span> / 3</div>
-<div id="crisis-box" class="crisis-card">
-<div id="crisis-title" class="crisis-title"></div>
-<div id="crisis-desc" class="crisis-desc"></div>
+<!-- 标题页 -->
+<div id="title" class="title">
+  <div class="title-inner">
+    <div class="title-art" id="titleArt"></div>
+    <h1>万物生</h1>
+    <p class="title-latin">WILDGROWTH</p>
+    <p class="title-line">你不能召唤生命。<br>你只能创造条件，让生命自己来。</p>
+    <div class="title-goals">
+      <div><b>16</b><span>季</span></div>
+      <div><b>300</b><span>繁荣度</span></div>
+    </div>
+    <button class="btn primary big" id="btnStart">开始复苏</button>
+    <button class="btn primary big hidden" id="btnContinue">继续上一次</button>
+    <button class="btn link hidden" id="btnNewRun">从头开始</button>
+    <button class="btn link" id="btnHowto2">先看看怎么玩</button>
+  </div>
 </div>
-<div id="hint" class="hint-text">👇 赶紧的，选一张牌救救场！</div>
-<div id="cards-area" class="cards-container"></div>
-<div id="feedback" class="feedback"></div>
-<button id="submit-btn" class="btn" onclick="submitCard()" disabled>就决定是你了</button>
-</div>
 
-<div id="screen-end" class="screen">
-<div><div class="result-title">生态圈状态报告</div>
-<div class="canvas-container"><canvas id="earthCanvas" width="150" height="150"></canvas></div>
-<div class="result-score"><span id="final-score">0</span> / 3</div>
-<div id="result-desc" class="result-desc"></div></div>
-<button class="btn" onclick="resetGame()">不玩了，回课堂</button>
-</div>
-<script>
-const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-function playTone(freq,type,duration,vol=0.1,slideTo){if(audioCtx.state==='suspended')audioCtx.resume();const osc=audioCtx.createOscillator();const gain=audioCtx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,audioCtx.currentTime);if(slideTo){osc.frequency.exponentialRampToValueAtTime(slideTo,audioCtx.currentTime+duration);}gain.gain.setValueAtTime(vol,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+duration);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+duration);}
+<!-- 开场讲解 -->
+<div id="intro" class="intro hidden"></div>
 
-const soundClick=()=>playTone(800,'square',0.05,0.05,1200);
-const soundSuccess=()=>{playTone(600,'sine',0.1,0.1,800);setTimeout(()=>playTone(1000,'sine',0.4,0.1,1500),100);};
-const soundError=()=>{playTone(300,'sawtooth',0.4,0.1,100);setTimeout(()=>playTone(150,'square',0.5,0.1,50),200);};
+<!-- 季节结算 -->
+<div id="seasonResult" class="sres hidden"></div>
 
-function spawnEmojis(emojiArray, count){for(let i=0;i<count;i++){setTimeout(()=>{const el=document.createElement('div');el.className='floating-emoji';el.innerText=emojiArray[Math.floor(Math.random()*emojiArray.length)];el.style.left=(20+Math.random()*60)+'vw';el.style.top=(50+Math.random()*20)+'vh';document.body.appendChild(el);setTimeout(()=>el.remove(),1500);}, i*100);}}
-function flashScreen(color){const flash=document.createElement('div');flash.style.cssText=`position:fixed;top:0;left:0;width:100vw;height:100vh;background:${color};opacity:0.5;z-index:9998;pointer-events:none;transition:opacity 0.4s;`;document.body.appendChild(flash);setTimeout(()=>{flash.style.opacity='0';setTimeout(()=>flash.remove(),400);},50);}
-function quakeScreen(){document.body.classList.add('screen-quake');setTimeout(()=>document.body.classList.remove('screen-quake'), 500);}
+<!-- 选卡 -->
+<div id="draft" class="draft hidden"></div>
 
-const gameData=[
-{crisis:{title:"传粉者集体罢工",desc:"急求【传粉】大佬",tag:"传粉"},cards:[{name:"打工蜂",sci:"意大利蜂",icon:"🐝",tags:["传粉"]},{name:"孤寡青蛙",sci:"黑斑侧褶蛙",icon:"🐸",tags:["两栖"]},{name:"交际花",sci:"一年生草本",icon:"🌻",tags:["传粉"]},{name:"毒蘑菇",sci:"毒蝇伞",icon:"🍄",tags:["分解者"]}]},
-{crisis:{title:"水体重度污染",desc:"需要【分解者】胃口的",tag:"分解者"},cards:[{name:"狡猾狐",sci:"赤狐",icon:"🦊",tags:["捕食"]},{name:"吃土蚯蚓",sci:"陆正蚓",icon:"🪱",tags:["分解者"]},{name:"眼瞎鹰",sci:"金雕",icon:"🦅",tags:["会飞"]},{name:"水边芦",sci:"禾本芦苇",icon:"🌾",tags:["分解者"]}]},
-{crisis:{title:"森林快秃了",desc:"急需【生产者】植发",tag:"生产者"},cards:[{name:"老树",sci:"夏栎",icon:"🌳",tags:["生产者"]},{name:"冷血蛇",sci:"王锦蛇",icon:"🐍",tags:["捕食"]},{name:"熬夜鹰",sci:"雕鸮",icon:"🦉",tags:["夜行"]},{name:"墙头草",sci:"狗尾草",icon:"🌿",tags:["生产者"]}]}
+<!-- 事件 -->
+<div id="event" class="event hidden"></div>
+
+<!-- 季节转场 -->
+<div id="flash" class="flash"></div>
+
+<div id="modal" class="modal hidden"><div class="modal-box" id="modalBox"></div></div>
+<div id="tipLayer" class="tip-layer"></div>
+<div id="toasts" class="toasts"></div>
+
+<script>/* =====================================================================
+   万物生 · Wildgrowth
+   data.js — 常量、程序化插画、卡牌与物种数据
+   ===================================================================== */
+
+/* ---------------- 平衡常量 ---------------- */
+const BAL = {
+  startSun:      3,
+  sunBase:       3,      // 基础光能
+  sunCap:        8,      // 光能上限
+  sunPerWoody:   2,      // 每 N 株木本 +1 光能
+  handSize:      5,
+  waterStart:    55,
+  waterMax:      100,
+  vitalityGoal:  300,
+  maxSeasons:    16,
+  boardW:        5,
+  boardH:        5,
+  decaySeasons:  2,      // 枯木→沃土 所需季数
+  oldAgeChance:  0.20,   // 超过寿命后每季死亡概率
+  spreadChance:  0.30,   // 扩散概率
+  visitChance:   0.45,   // 迁入概率
+  growCost:      3,      // 「生长」所需养分
+  growMax:       4,      // 每株生物最多生长几次
+  eventBase:     0.30,   // 事件触发概率
+  eventPerYear:  0.03,   // 每年递增
+};
+
+const T = {
+  BARREN: 'barren',
+  GRASS:  'grass',
+  LOAM:   'loam',
+  WATER:  'water',
+  MARSH:  'marsh',
+  DEAD:   'deadwood',
+};
+
+const TERRAIN = {
+  barren: {
+    name:'荒地', role:'贫瘠', vit:-1,
+    note:'龟裂的裸土。只有最顽强的先锋植物能在这里扎根。',
+    tips:['繁荣产出 −1','只能种先锋植物','旁边活物多了，会自己长出草来'],
+  },
+  grass: {
+    name:'草地', role:'基础', vit:0,
+    note:'有了薄薄一层表土，大多数草本和小动物都能安家。',
+    tips:['繁荣产出 ±0','草本、木本、昆虫、小兽都可以种'],
+  },
+  loam: {
+    name:'沃土', role:'肥沃', vit:1,
+    note:'腐殖质丰厚，是森林真正的地基。',
+    tips:['繁荣产出 +1','几乎什么都能种','由腐生菇或枯木腐烂而来'],
+  },
+  water: {
+    name:'水域', role:'水源', vit:0,
+    note:'蓄水。它会慢慢润湿周围的土地。',
+    tips:['每季向全场补水 +6','只能种水生植物（芦苇、睡莲）'],
+  },
+  marsh: {
+    name:'湿地', role:'丰饶', vit:1,
+    note:'水与土的交界，是整片土地上最忙的边界。',
+    tips:['繁荣产出 +1','每季补水 +3','水陆两栖的植物都能种'],
+  },
+  deadwood: {
+    name:'枯木', role:'过渡', vit:0,
+    note:'倒下的树。看起来是废物，其实是几十种生物的家。',
+    tips:['2 季后自然腐烂成沃土','猫头鹰只肯住在枯木旁','真菌和小虫可以安家'],
+  },
+};
+
+/* ---------------- 随机 ---------------- */
+function hashStr(s){
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function rngOf(seed){
+  let s = (seed >>> 0) || 1;
+  return function(){ s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+}
+const nf = n => Math.round(n * 10) / 10;
+
+/* 闭合有机形状 */
+function blobPath(cx, cy, rad, n, r, irr){
+  irr = irr == null ? 0.32 : irr;
+  const pts = [];
+  for (let i = 0; i < n; i++){
+    const a  = i / n * Math.PI * 2;
+    const rr = rad * (1 - irr + r() * irr * 2);
+    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+  }
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  const s0 = mid(pts[n - 1], pts[0]);
+  let d = `M${nf(s0[0])} ${nf(s0[1])}`;
+  for (let i = 0; i < n; i++){
+    const p = pts[i], q = pts[(i + 1) % n], m = mid(p, q);
+    d += ` Q${nf(p[0])} ${nf(p[1])} ${nf(m[0])} ${nf(m[1])}`;
+  }
+  return d + 'Z';
+}
+
+/* =====================================================================
+   程序化插画 —— 全部为内联 SVG，无任何外部资源
+   ===================================================================== */
+const GROUND = 'M14 87 Q50 84 86 87';
+
+function aGrass(r){
+  let d = '', n = 10;
+  for (let i = 0; i < n; i++){
+    const x0 = 50 + (i - (n - 1) / 2) * 4.6 + (r() - .5) * 2.4;
+    const h  = 24 + r() * 28;
+    const b  = (r() - .5) * 30;
+    d += `M${nf(x0)} 88 Q${nf(x0 + b * .25)} ${nf(88 - h * .6)} ${nf(x0 + b)} ${nf(88 - h)} `;
+  }
+  return `<path class="thin" d="${d}"/><path class="soft" d="${GROUND}"/>`;
+}
+
+function aFern(r){
+  const bx = 50, by = 88, tx = 48 + (r() - .5) * 20, ty = 16;
+  const cx = 50 + (r() - .5) * 26;
+  const q = (t) => [
+    (1 - t) * (1 - t) * bx + 2 * (1 - t) * t * cx + t * t * tx,
+    (1 - t) * (1 - t) * by + 2 * (1 - t) * t * 52 + t * t * ty,
+  ];
+  let leaves = '';
+  for (let i = 1; i <= 10; i++){
+    const t   = i / 11;
+    const [px, py] = q(t);
+    const len = (1 - t) * 17 + 2.5;
+    const ang = -0.75 + (0.5 - t) * 0.5;
+    for (const s of [-1, 1]){
+      const ex = px + Math.cos(ang) * len * s;
+      const ey = py - Math.sin(ang) * len * .9;
+      const mx = px + Math.cos(ang) * len * .5 * s;
+      const my = py - Math.sin(ang) * len * .42;
+      leaves += `M${nf(px)} ${nf(py)} Q${nf(mx)} ${nf(my + 2)} ${nf(ex)} ${nf(ey)} `;
+    }
+  }
+  return `<path class="thin" d="${leaves}"/><path class="mid" d="M${bx} ${by} Q${nf(cx)} 52 ${nf(tx)} ${nf(ty)}"/>`;
+}
+
+function aFlower(r, petals){
+  const topY = 34 + r() * 12;
+  const cx   = 50 + (r() - .5) * 6;
+  let stem = `M50 88 Q${nf(48 + (r() - .5) * 10)} 62 ${nf(cx)} ${nf(topY)}`;
+  let lv = '';
+  for (const s of [-1, 1]) lv += `M50 ${nf(66 + r() * 8)} Q${nf(50 + s * 13)} 62 ${nf(50 + s * 21)} 72 `;
+  let pt = '';
+  const n = 5 + Math.floor(r() * 3);
+  for (let i = 0; i < n; i++){
+    const a  = i / n * Math.PI * 2 + r() * .35;
+    const px = cx + Math.cos(a) * 10.5;
+    const py = topY + Math.sin(a) * 10.5;
+    pt += `<ellipse class="wash petal" cx="${nf(px)}" cy="${nf(py)}" rx="7.2" ry="4.6" transform="rotate(${nf(a * 180 / Math.PI)} ${nf(px)} ${nf(py)})"/>`;
+  }
+  return `<path class="mid" d="${stem}"/><path class="thin" d="${lv}"/>${pt}<circle class="core" cx="${nf(cx)}" cy="${nf(topY)}" r="3.6"/>`;
+}
+
+function aClover(r){
+  let d = '';
+  for (let k = 0; k < 3; k++){
+    const bx = 50 + (k - 1) * 13 + (r() - .5) * 5;
+    const h  = 30 + r() * 14;
+    d += `M${nf(bx)} 88 Q${nf(bx - 2)} ${nf(88 - h * .6)} ${nf(bx)} ${nf(88 - h)} `;
+    for (let i = 0; i < 3; i++){
+      const a = i / 3 * Math.PI * 2 + a0(r);
+      const cx2 = bx + Math.cos(a) * 6, cy2 = (88 - h) + Math.sin(a) * 6;
+      d += `M${nf(cx2 - 4)} ${nf(cy2)} a4.4 4.2 0 1 0 8.4 0 a4.4 4.2 0 1 0 -8.4 0 `;
+    }
+  }
+  return `<path class="thin" d="${d}"/><path class="soft" d="${GROUND}"/>`;
+}
+function a0(r){ return r() * 6; }
+
+function aMoss(r){
+  let d = '', dots = '';
+  for (let i = 0; i < 11; i++){
+    const cx = 18 + r() * 64, cy = 80 - r() * 24, rr = 5 + r() * 9;
+    d += `<path class="wash" d="${blobPath(cx, cy, rr, 7, r, .4)}"/>`;
+    if (r() > .5) dots += `<circle class="dot" cx="${nf(cx + (r() - .5) * 16)}" cy="${nf(cy - 3 - r() * 8)}" r="1.7"/>`;
+  }
+  return `${d}${dots}<path class="soft" d="${GROUND}"/>`;
+}
+
+function aLichen(r){
+  let d = '';
+  for (let i = 0; i < 4; i++){
+    const cx = 28 + i * 15 + (r() - .5) * 8;
+    const cy = 84 - r() * 6;
+    const rr = 9 + r() * 7;
+    d += `<path class="mass" d="${blobPath(cx, cy, rr, 9, r, .42)}"/>`;
+    d += `<path class="thin" d="${blobPath(cx, cy, rr, 9, r, .42)}"/>`;
+  }
+  let dots = '';
+  for (let i = 0; i < 8; i++){
+    dots += `<circle class="dot" cx="${nf(20 + r() * 62)}" cy="${nf(80 - r() * 14)}" r="${nf(1.1 + r() * 1.2)}"/>`;
+  }
+  return d + dots + `<path class="soft" d="M12 90 Q50 87 88 90"/>`;
+}
+
+function aMushroom(r){
+  const n = 2 + Math.floor(r() * 2);
+  let d = '', cap = '';
+  for (let i = 0; i < n; i++){
+    const cx = 50 + (i - (n - 1) / 2) * (16 + r() * 8) + (r() - .5) * 4;
+    const h  = 22 + r() * 20;
+    const w  = 10 + r() * 8;
+    d += `M${nf(cx)} 88 Q${nf(cx - 2)} ${nf(88 - h * .5)} ${nf(cx)} ${nf(88 - h)} M${nf(cx)} 88 Q${nf(cx + 3)} ${nf(88 - h * .45)} ${nf(cx)} ${nf(88 - h * .6)}`;
+    cap += `<path class="wash" d="M${nf(cx - w)} ${nf(88 - h)} Q${nf(cx)} ${nf(88 - h - w * 1.15)} ${nf(cx + w)} ${nf(88 - h)} Z"/>`;
+    cap += `<path class="mid" d="M${nf(cx - w)} ${nf(88 - h)} Q${nf(cx)} ${nf(88 - h - w * 1.15)} ${nf(cx + w)} ${nf(88 - h)}"/>`;
+  }
+  return `${cap}<path class="mid" d="${d}"/><path class="soft" d="${GROUND}"/>`;
+}
+
+function aMycelium(r){
+  let net = `M12 78 Q32 68 50 74 Q68 80 88 70 `;
+  for (let i = 0; i < 5; i++){
+    const x = 20 + i * 14 + (r() - .5) * 6;
+    const y = 73 + (r() - .5) * 7;
+    net += `M${nf(x)} ${nf(y)} q${nf((r() - .5) * 12)} 9 ${nf((r() - .5) * 18)} 14 `;
+  }
+  let dots = '';
+  for (let i = 0; i < 7; i++){
+    dots += `<circle class="dot" cx="${nf(16 + r() * 68)}" cy="${nf(76 + r() * 12)}" r="${nf(1.5 + r() * 1.4)}"/>`;
+  }
+  const cap = (cx, cy, w, h) =>
+    `<path class="mass" d="M${nf(cx - w)} ${nf(cy)} Q${nf(cx)} ${nf(cy - h)} ${nf(cx + w)} ${nf(cy)} Z"/>`
+    + `<path class="mid" d="M${nf(cx - w)} ${nf(cy)} Q${nf(cx)} ${nf(cy - h)} ${nf(cx + w)} ${nf(cy)}"/>`
+    + `<path class="thin" d="M${nf(cx)} ${nf(cy)} L${nf(cx)} ${nf(cy + 12)}"/>`;
+  return cap(36, 62, 11, 15) + cap(62, 68, 8, 11) + `<path class="thin" d="${net}"/>` + dots
+       + `<path class="soft" d="M12 92 Q50 89 88 92"/>`;
+}
+
+function aShrub(r){
+  let inner = '';
+  for (let i = 0; i < 3; i++){
+    inner += `<path class="wash" d="${blobPath(50 + (r() - .5) * 26, 68 - r() * 14, 8 + r() * 5, 8, r, .3)}"/>`;
+  }
+  const base = `M50 88 L50 76 M43 88 L43 80 M57 88 L57 80`;
+  const outline = blobPath(50, 66, 21, 10, r, .22);
+  return `<path class="crown" d="${outline}"/>${inner}<path class="mid" d="${base}"/><path class="soft" d="${GROUND}"/>`;
+}
+
+function aTree(r, big){
+  big = big || 1;
+  const topY = 88 - (44 + big * 10);
+  const cy   = topY + 11;
+  const rad  = 22 + big * 7;
+  const outline = blobPath(50, cy, rad, 11, r, .2);
+  let inner = '';
+  for (let i = 0; i < 3; i++){
+    inner += `<path class="mass" d="${blobPath(50 + (r() - .5) * rad * .9, cy + (r() - .5) * rad * .8, rad * (.34 + r() * .22), 8, r, .3)}"/>`;
+  }
+  const trunk = `M50 88 C${nf(48 + r() * 2)} ${nf(88 - big * 8)} ${nf(50 + r() * 2)} ${nf(topY + 14)} ${nf(50 + (r() - .5) * 4)} ${nf(topY + 6)}`;
+  const br = `M50 ${nf(topY + 24)} Q${nf(40 + r() * 5)} ${nf(topY + 16)} ${nf(34 + r() * 5)} ${nf(topY + 8)}`
+           + ` M50 ${nf(topY + 20)} Q${nf(61)} ${nf(topY + 14)} ${nf(68 + r() * 4)} ${nf(topY + 6)}`;
+  return `<path class="crown" d="${outline}"/>${inner}<path class="trunk" d="${trunk}"/><path class="thin" d="${br}"/><path class="soft" d="${GROUND}"/>`;
+}
+
+function aReed(r){
+  let d = '', heads = '';
+  const n = 4 + Math.floor(r() * 2);
+  for (let i = 0; i < n; i++){
+    const bx = 42 + i * (16 / n) + (r() - .5) * 6;
+    const h  = 40 + r() * 24;
+    const b  = (r() - .5) * 14;
+    d += `M${nf(bx)} 92 Q${nf(bx + b * .4)} ${nf(92 - h * .55)} ${nf(bx + b)} ${nf(92 - h)} `;
+    heads += `<ellipse class="wash" cx="${nf(bx + b)}" cy="${nf(92 - h - 3)}" rx="3.2" ry="6.4" transform="rotate(${nf(b * 1.2)} ${nf(bx + b)} ${nf(92 - h - 3)})"/>`;
+  }
+  return `<path class="mid" d="${d}"/>${heads}<path class="soft" d="M20 92 Q50 89 80 92"/>`;
+}
+
+function aLily(r){
+  const pad = `<ellipse class="wash" cx="52" cy="80" rx="26" ry="10"/>`
+            + `<path class="mid" d="M26 80 A26 10 0 1 0 78 80 A26 10 0 1 0 26 80 Z M52 80 L74 74"/>`;
+  let fl = '';
+  for (let i = 0; i < 7; i++){
+    const a = i / 7 * Math.PI * 2;
+    const px = 52 + Math.cos(a) * 9, py = 62 + Math.sin(a) * 8;
+    fl += `<ellipse class="wash petal" cx="${nf(px)}" cy="${nf(py)}" rx="6.6" ry="4" transform="rotate(${nf(a * 180 / Math.PI)} ${nf(px)} ${nf(py)})"/>`;
+  }
+  const rip = `<path class="soft" d="M14 92 Q32 88 50 92 T86 92"/><path class="soft" d="M20 96 Q40 93 60 96"/>`;
+  return `${rip}${pad}<circle class="core" cx="52" cy="62" r="3.4"/>${fl}`;
+}
+
+function aBee(r){
+  const cx = 52, cy = 52, rot = -18;
+  let stripes = '';
+  for (let i = -1; i <= 1; i++) stripes += `<path class="mid" d="M${cx + i * 6} ${cy - 7} L${cx + i * 6 - 3} ${cy + 7}"/>`;
+  const wings = `<ellipse class="wash" cx="${cx - 5}" cy="${cy - 14}" rx="11" ry="6" transform="rotate(-28 ${cx - 5} ${cy - 14})"/>`
+              + `<ellipse class="wash" cx="${cx + 9}" cy="${cy - 13}" rx="9" ry="5.4" transform="rotate(22 ${cx + 9} ${cy - 13})"/>`;
+  const body = `<ellipse class="fillbody" cx="${cx}" cy="${cy}" rx="13" ry="9" transform="rotate(${rot} ${cx} ${cy})"/>`;
+  const ant = `<path class="thin" d="M${cx - 12} ${cy - 4} Q${cx - 20} ${cy - 12} ${cx - 24} ${cy - 16} M${cx - 11} ${cy + 2} Q${cx - 17} ${cy - 6} ${cx - 21} ${cy - 20}"/>`;
+  return `${wings}${body}${stripes}${ant}<path class="soft" d="M22 84 Q50 78 80 84"/>`;
+}
+
+function aButterfly(r){
+  const cx = 50, cy = 46;
+  const up = sx => `<path class="wing" d="M${cx} ${cy} C${cx + sx * 9} ${cy - 26} ${cx + sx * 31} ${cy - 24} ${cx + sx * 27} ${cy - 2} C${cx + sx * 24} ${cy + 9} ${cx + sx * 8} ${cy + 5} ${cx} ${cy} Z"/>`;
+  const lo = sx => `<path class="wing" d="M${cx} ${cy + 3} C${cx + sx * 8} ${cy + 13} ${cx + sx * 21} ${cy + 17} ${cx + sx * 17} ${cy + 27} C${cx + sx * 13} ${cy + 33} ${cx + sx * 4} ${cy + 23} ${cx} ${cy + 9} Z"/>`;
+  const body = `<path class="mid" d="M${cx} ${cy - 14} Q${cx + 1} ${cy} ${cx} ${cy + 20}"/>`;
+  const ant  = `<path class="thin" d="M${cx} ${cy - 14} Q${cx - 7} ${cy - 24} ${cx - 11} ${cy - 29} M${cx} ${cy - 14} Q${cx + 7} ${cy - 24} ${cx + 11} ${cy - 29}"/>`;
+  return up(-1) + up(1) + lo(-1) + lo(1) + body + ant + `<path class="soft" d="M22 88 Q50 84 78 88"/>`;
+}
+
+function aAnt(r){
+  const cx = 50, cy = 64;
+  let legs = '';
+  for (const s of [-1, 1]){
+    legs += `M${cx + 8} ${cy} l${s * 9} -9 `
+          + `M${cx + 3} ${cy + 2} l${s * 12} 1 `
+          + `M${cx - 2} ${cy + 3} l${s * 9} 10 `;
+  }
+  return `<path class="thin" d="${legs}"/>`
+    + `<ellipse class="wash" cx="${cx - 14}" cy="${cy + 3}" rx="8.5" ry="6" transform="rotate(-9 ${cx - 14} ${cy + 3})"/>`
+    + `<ellipse class="wash" cx="${cx + 2}" cy="${cy - 1}" rx="5" ry="4.6"/>`
+    + `<ellipse class="wash" cx="${cx + 14}" cy="${cy - 5}" rx="5.4" ry="5"/>`
+    + `<path class="thin" d="M${cx + 16} ${cy - 9} q7 -7 12 -4 M${cx + 17} ${cy - 7} q8 -3 12 4"/>`
+    + `<path class="soft" d="M18 84 Q50 80 82 84"/>`;
+}
+
+function aMammal(r, o){
+  o = o || {};
+  const ear = o.ear == null ? 1 : o.ear;
+  const big = o.big || 1;
+  const cx = 50, cy = 66;
+  const bodyR = 15 * big;
+  let e = '';
+  if (ear > 0){
+    e = `<ellipse class="wash" cx="${nf(cx + 10)}" cy="${nf(cy - 22 * ear)}" rx="${nf(4)}" ry="${nf(11 * ear)}" transform="rotate(${nf(12)} ${nf(cx + 10)} ${nf(cy - 22 * ear)})"/>`
+      + `<ellipse class="wash" cx="${nf(cx + 3)}" cy="${nf(cy - 23 * ear)}" rx="${nf(3.6)}" ry="${nf(10 * ear)}" transform="rotate(${nf(-6)} ${nf(cx + 3)} ${nf(cy - 23 * ear)})"/>`;
+  }
+  let antler = '';
+  if (o.antler){
+    antler = `<path class="thin" d="M${cx + 8} ${cy - 20} q-2 -14 -8 -20 M${cx + 8} ${cy - 28} q6 -6 10 -6 M${cx + 8} ${cy - 20} q-4 -18 2 -26 M${cx + 10} ${cy - 34} q6 -4 11 -3"/>`;
+  }
+  const head = `<path class="wash" d="${blobPath(cx + 11, cy - 11, 8.5, 8, r, .22)}"/>`;
+  const body = `<path class="wash" d="M${nf(cx - bodyR)} ${nf(cy + 6)} Q${nf(cx - bodyR - 2)} ${nf(cy - 10)} ${nf(cx + 6)} ${nf(cy - 12)} Q${nf(cx + 16)} ${nf(cy - 12)} ${nf(cx + 15)} ${nf(cy + 2)} Q${nf(cx + 13)} ${nf(cy + 12)} ${nf(cx - 2)} ${nf(cy + 12)} Z"/>`
+             + `<path class="mid" d="M${nf(cx - bodyR)} ${nf(cy + 6)} Q${nf(cx - bodyR - 2)} ${nf(cy - 10)} ${nf(cx + 6)} ${nf(cy - 12)} Q${nf(cx + 16)} ${nf(cy - 12)} ${nf(cx + 15)} ${nf(cy + 2)}"/>`;
+  const legs = `<path class="mid" d="M${cx - 8} ${cy + 12} l0 9 M${cx + 9} ${cy + 10} l0 11"/>`;
+  let tail = '';
+  if (o.tail === 'bushy') tail = `<path class="wash" d="M${nf(cx - bodyR - 2)} ${nf(cy)} q-14 -6 -16 6 q-1 10 12 8 Z"/>`;
+  else if (o.tail === 'puff') tail = `<circle class="wash" cx="${nf(cx - bodyR - 2)}" cy="${nf(cy - 2)}" r="5"/>`;
+  else if (o.tail === 'thin') tail = `<path class="mid" d="M${nf(cx - bodyR - 1)} ${nf(cy + 1)} q-12 2 -13 12"/>`;
+  return `${tail}${antler}${e}${head}${body}${legs}<path class="soft" d="M16 88 Q50 84 84 88"/>`;
+}
+
+function aBird(r){
+  const cx = 50, cy = 48;
+  const body = `<path class="wash" d="M${cx - 4} ${cy + 12} q-14 -2 -12 -16 q2 -12 14 -12 q12 0 12 10 q0 16 -14 18 Z"/>`;
+  const outline = `<path class="mid" d="M${cx - 4} ${cy + 12} q-14 -2 -12 -16 q2 -12 14 -12 q12 0 12 10"/>`;
+  const head = `<path class="wash" d="${blobPath(cx + 9, cy - 16, 8, 8, r, .2)}"/>`;
+  const beak = `<path class="mid" d="M${cx + 16} ${cy - 17} l8 2 l-8 3"/>`;
+  const tail = `<path class="mid" d="M${cx - 14} ${cy - 2} l-14 -8 M${cx - 14} ${cy + 3} l-13 6"/>`;
+  const eye = `<circle class="core" cx="${cx + 10}" cy="${cy - 18}" r="1.7"/>`;
+  const twig = `<path class="thin" d="M${cx - 26} ${cy + 14} Q${cx - 4} ${cy + 9} ${cx + 18} ${cy + 12} M${cx + 2} ${cy + 11} l4 7"/>`;
+  return `${twig}${body}${head}${outline}${beak}${tail}${eye}`;
+}
+
+function aFrog(r){
+  const cx = 50, cy = 66;
+  const body = `<path class="wash" d="${blobPath(cx, cy, 19, 10, r, .22)}"/>`;
+  const outline = `<path class="mid" d="${blobPath(cx, cy, 19, 10, r, .22)}"/>`;
+  const eyes = `<circle class="wash" cx="${cx - 9}" cy="${cy - 15}" r="5.5"/><circle class="wash" cx="${cx + 9}" cy="${cy - 15}" r="5.5"/>`
+             + `<circle class="core" cx="${cx - 9}" cy="${cy - 16}" r="2"/><circle class="core" cx="${cx + 9}" cy="${cy - 16}" r="2"/>`;
+  const legs = `<path class="mid" d="M${cx - 19} ${cy + 6} q-8 6 -4 13 q10 2 12 -6 M${cx + 19} ${cy + 6} q8 6 4 13 q-10 2 -12 -6"/>`;
+  const mouth = `<path class="thin" d="M${cx - 7} ${cy + 2} Q${cx} ${cy + 7} ${cx + 7} ${cy + 2}"/>`;
+  return `${legs}${body}${outline}${eyes}${mouth}<path class="soft" d="M16 88 Q50 84 84 88"/>`;
+}
+
+function aOwl(r){
+  const cx = 50, cy = 52;
+  const body = `<path class="wash" d="${blobPath(cx, cy + 4, 20, 10, r, .16)}"/><path class="mid" d="${blobPath(cx, cy + 4, 20, 10, r, .16)}"/>`;
+  const tuft = `<path class="mid" d="M${cx - 16} ${cy - 12} l-3 -12 l10 6 M${cx + 16} ${cy - 12} l3 -12 l-10 6"/>`;
+  const eyes = `<circle class="wash" cx="${cx - 8}" cy="${cy - 4}" r="6.4"/><circle class="wash" cx="${cx + 8}" cy="${cy - 4}" r="6.4"/>`
+             + `<circle class="core" cx="${cx - 8}" cy="${cy - 4}" r="2.6"/><circle class="core" cx="${cx + 8}" cy="${cy - 4}" r="2.6"/>`;
+  const beak = `<path class="mid" d="M${cx} ${cy + 1} l3 5 l-3 3 l-3 -3 Z"/>`;
+  const twig = `<path class="thin" d="M12 80 Q50 76 88 80"/>`;
+  return `${twig}${body}${tuft}${eyes}${beak}`;
+}
+
+function aHawk(r){
+  const cx = 50, cy = 46;
+  const wings = `<path class="wash" d="M${cx} ${cy} C${cx - 20} ${cy - 16} ${cx - 40} ${cy - 10} ${cx - 44} ${cy + 6} C${cx - 28} ${cy + 2} ${cx - 12} ${cy + 6} ${cx} ${cy + 8} Z"/>`
+              + `<path class="wash" d="M${cx} ${cy} C${cx + 20} ${cy - 16} ${cx + 40} ${cy - 10} ${cx + 44} ${cy + 6} C${cx + 28} ${cy + 2} ${cx + 12} ${cy + 6} ${cx} ${cy + 8} Z"/>`;
+  const edge = `<path class="mid" d="M${cx} ${cy} C${cx - 20} ${cy - 16} ${cx - 40} ${cy - 10} ${cx - 44} ${cy + 6} C${cx - 28} ${cy + 2} ${cx - 12} ${cy + 6} ${cx} ${cy + 8} C${cx + 12} ${cy + 6} ${cx + 28} ${cy + 2} ${cx + 44} ${cy + 6} C${cx + 40} ${cy - 10} ${cx + 20} ${cy - 16} ${cx} ${cy}"/>`;
+  const body = `<path class="mid" d="M${cx} ${cy + 2} q4 12 0 22 q-4 -10 0 -22"/>`;
+  const tail = `<path class="thin" d="M${cx} ${cy + 24} l-6 12 M${cx} ${cy + 24} l6 12"/>`;
+  return `${wings}${edge}${body}${tail}<path class="soft" d="M20 90 Q50 86 80 90"/>`;
+}
+
+function aFox(r){
+  const cx = 50, cy = 68;
+  const body = `<path class="wash" d="M${cx - 16} ${cy + 8} Q${cx - 20} ${cy - 8} ${cx} ${cy - 10} Q${cx + 16} ${cy - 10} ${cx + 14} ${cy + 4} Q${cx + 10} ${cy + 14} ${cx - 6} ${cy + 13} Z"/>`;
+  const outline = `<path class="mid" d="M${cx - 16} ${cy + 8} Q${cx - 20} ${cy - 8} ${cx} ${cy - 10} Q${cx + 16} ${cy - 10} ${cx + 14} ${cy + 4}"/>`;
+  const head = `<path class="wash" d="M${cx + 9} ${cy - 12} l10 -6 l1 9 l7 2 l-9 7 l-9 -3 Z"/>`;
+  const ear = `<path class="mid" d="M${cx + 9} ${cy - 12} l2 -9 l6 5 M${cx + 19} ${cy - 18} l6 -6 l1 8"/>`;
+  const tail = `<path class="wash" d="M${cx - 15} ${cy + 2} q-16 -4 -18 -16 q10 4 14 -2 q-2 12 4 14 Z"/>`;
+  const legs = `<path class="mid" d="M${cx - 6} ${cy + 13} l0 8 M${cx + 8} ${cy + 11} l0 10"/>`;
+  return `${tail}${body}${outline}${head}${ear}${legs}<path class="soft" d="M16 90 Q50 86 84 90"/>`;
+}
+
+function aDeer(r){
+  const cx = 46, cy = 64;
+  const body = `<path class="wash" d="M${cx - 20} ${cy + 10} Q${cx - 22} ${cy - 10} ${cx + 2} ${cy - 12} Q${cx + 20} ${cy - 12} ${cx + 18} ${cy + 4} Q${cx + 14} ${cy + 14} ${cx - 4} ${cy + 14} Z"/>`;
+  const outline = `<path class="mid" d="M${cx - 20} ${cy + 10} Q${cx - 22} ${cy - 10} ${cx + 2} ${cy - 12} Q${cx + 20} ${cy - 12} ${cx + 18} ${cy + 4}"/>`;
+  const neck = `<path class="mid" d="M${cx + 16} ${cy - 6} Q${cx + 22} ${cy - 20} ${cx + 26} ${cy - 26}"/>`;
+  const head = `<path class="wash" d="${blobPath(cx + 28, cy - 28, 7, 8, r, .22)}"/>`;
+  const antler = `<path class="thin" d="M${cx + 26} ${cy - 34} q-1 -12 -8 -18 M${cx + 26} ${cy - 30} q6 -8 12 -8 M${cx + 22} ${cy - 42} q-6 -4 -10 -3 M${cx + 31} ${cy - 38} q6 -6 12 -5"/>`;
+  const legs = `<path class="mid" d="M${cx - 12} ${cy + 13} l-1 12 M${cx + 10} ${cy + 12} l1 13 M${cx - 4} ${cy + 14} l0 11"/>`;
+  return `${body}${outline}${legs}${neck}${head}${antler}<path class="soft" d="M12 90 Q50 86 88 90"/>`;
+}
+
+function aFirefly(r){
+  let d = '';
+  for (let i = 0; i < 14; i++){
+    const x = 14 + r() * 72, y = 20 + r() * 62;
+    const rr = 1.2 + r() * 2.2;
+    d += `<circle class="glow" cx="${nf(x)}" cy="${nf(y)}" r="${nf(rr * 3)}"/>`;
+    d += `<circle class="core" cx="${nf(x)}" cy="${nf(y)}" r="${nf(rr)}"/>`;
+  }
+  return `${d}<path class="soft" d="M14 88 Q50 84 86 88"/>`;
+}
+
+function aWater(r){
+  let d = '';
+  for (let i = 0; i < 5; i++){
+    const y = 56 + i * 8;
+    d += `<path class="soft" d="M${nf(12 + r() * 10)} ${nf(y)} Q${nf(38)} ${nf(y - 4)} ${nf(58)} ${nf(y)} T${nf(90 - r() * 8)} ${nf(y)}"/>`;
+  }
+  return d;
+}
+
+function aDeadwood(r){
+  const cx = 50;
+  const trunk = `M${cx - 3} 88 L${cx - 4} 40 L${cx - 9} 26 M${cx - 4} 52 L${cx - 14} 40 M${cx - 4} 44 L${cx - 15} 34 M${cx + 2} 88 L${cx + 3} 46 L${cx + 10} 32 M${cx + 3} 60 L${cx + 14} 52 M${cx + 3} 50 L${cx + 12} 44`;
+  return `<path class="wash" d="M${cx - 7} 88 L${cx - 7} 48 L${cx + 6} 48 L${cx + 6} 88 Z"/>`
+       + `<path class="mid" d="${trunk}"/><path class="soft" d="${GROUND}"/>`;
+}
+
+function aSoil(r){
+  let d = '';
+  for (let i = 0; i < 26; i++){
+    d += `<circle class="dot" cx="${nf(12 + r() * 76)}" cy="${nf(52 + r() * 36)}" r="${nf(.9 + r() * 1.8)}"/>`;
+  }
+  for (let i = 0; i < 4; i++){
+    d += `<path class="soft" d="M${nf(16 + r() * 20)} ${nf(58 + r() * 24)} q8 -4 16 0"/>`;
+  }
+  return d;
+}
+
+const ART = {
+  grass: aGrass, fern: aFern, flower: aFlower, clover: aClover,
+  moss: aMoss, lichen: aLichen, mushroom: aMushroom, mycelium: aMycelium,
+  shrub: aShrub,
+  birch: r => aTree(r, .85),
+  oak:   r => aTree(r, 1.25),
+  reed: aReed, lily: aLily,
+  bee: aBee, butterfly: aButterfly, ant: aAnt,
+  mouse:   r => aMammal(r, { ear: 1.2, tail: 'thin', big: .75 }),
+  rabbit:  r => aMammal(r, { ear: 1.45, tail: 'puff' }),
+  deer:    r => aDeer(r),
+  fox:     r => aFox(r),
+  bird:    aBird,
+  frog:    aFrog,
+  owl:     aOwl,
+  hawk:    aHawk,
+  firefly: aFirefly,
+  water:   aWater,
+  deadwood:aDeadwood,
+  soil:    aSoil,
+};
+
+function artSVG(name, seedKey, cls, vb){
+  const r = rngOf(hashStr(name + '|' + (seedKey || '')));
+  const body = (ART[name] || ART.grass)(r);
+  return `<svg class="art ${cls || ''}" viewBox="${vb || '0 0 100 100'}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${body}</svg>`;
+}
+
+/* =====================================================================
+   卡牌
+   kind: creature | terrain | spell
+   group: pioneer | grass | flower | woody | fungus | insect | animal | aquatic
+   ===================================================================== */
+const CARDS = [
+
+  /* —— 先锋 —— */
+  {
+    id:'moss', name:'苔藓', latin:'Bryophyta', art:'moss',
+    kind:'creature', group:'pioneer', cost:1, hp:2, vit:1, nutOut:0, waterUse:0, life:4,
+    allow:['barren','grass','loam'], tags:['先锋','耐旱'],
+    desc:'种在荒地上。下一季，那块土就变成了草地。',
+    fact:'苔藓没有真正的根，却能锁住水分，为后来的植物铺出第一层土。',
+  },
+  {
+    id:'lichen', name:'地衣', latin:'Lichenes', art:'lichen',
+    kind:'creature', group:'pioneer', cost:1, hp:1, vit:1, nutOut:0, waterUse:0, life:5,
+    allow:['barren','grass','loam','deadwood'], tags:['耐旱','固着'],
+    desc:'最便宜的开局。它对土地毫无要求。',
+    fact:'地衣是菌与藻的共生体：真菌提供住所，藻类负责光合。',
+  },
+
+  /* —— 草本 —— */
+  {
+    id:'weed', name:'野草', latin:'Gramineae', art:'grass',
+    kind:'creature', group:'grass', cost:1, hp:1, vit:2, nutOut:0, waterUse:1, life:4,
+    allow:['grass','loam'], tags:['扩散'],
+    desc:'每季有几率向相邻的空地撒种。',
+    fact:'被子植物是陆地生态的基底，一切食物链都从这里开始。',
+  },
+  {
+    id:'clover', name:'白三叶', latin:'Trifolium repens', art:'clover',
+    kind:'creature', group:'grass', cost:1, hp:1, vit:1, nutOut:1, waterUse:1, life:6,
+    allow:['grass','loam'], tags:['固氮'],
+    desc:'每季产出 1 养分。它是土壤的肥料厂。',
+    fact:'根瘤菌把空气中的氮固定下来，化作整片土地的营养。',
+  },
+  {
+    id:'dandelion', name:'蒲公英', latin:'Taraxacum', art:'flower',
+    kind:'creature', group:'flower', cost:1, hp:1, vit:1, nutOut:0, waterUse:1, life:3,
+    allow:['grass','loam'], tags:['扩散','花'],
+    desc:'生命短暂，但会向外撒出大量种子。',
+    fact:'一株蒲公英一年能产生两千粒带降落伞的种子。',
+  },
+  {
+    id:'wildflower', name:'野花', latin:'Flos campester', art:'flower',
+    kind:'creature', group:'flower', cost:2, hp:2, vit:2, nutOut:0, waterUse:1, life:4,
+    allow:['grass','loam'], tags:['花','授粉源'],
+    desc:'种花。你会开始等昆虫来。',
+    fact:'花与传粉者共同演化了几千万年，彼此塑造了对方的形状。',
+  },
+  {
+    id:'fern', name:'蕨', latin:'Pteridophyta', art:'fern',
+    kind:'creature', group:'grass', cost:2, hp:2, vit:2, nutOut:0, waterUse:1, life:8,
+    allow:['grass','loam'], tags:['耐阴','古老'],
+    desc:'耐阴。即使被树冠遮住，它也在安静地生长。',
+    fact:'蕨类在石炭纪曾长成几十米高的森林，成了今天的煤层。',
+  },
+
+  /* —— 真菌 —— */
+  {
+    id:'mushroom', name:'腐生菇', latin:'Saprotroph', art:'mushroom',
+    kind:'creature', group:'fungus', cost:2, hp:2, vit:2, nutOut:2, waterUse:0, life:4,
+    allow:['grass','loam','deadwood'], tags:['分解','沃土'],
+    desc:'每季 +2 养分，并把脚下的土地变成沃土。',
+    fact:'真菌分解枯枝落叶，是森林里唯一真正的“回收站”。',
+  },
+  {
+    id:'mycelium', name:'蜜环菌', latin:'Armillaria', art:'mycelium',
+    kind:'creature', group:'fungus', cost:3, nut:1, hp:3, vit:0, nutOut:0, waterUse:0, life:8,
+    allow:['grass','loam','deadwood'], tags:['菌根','共生'],
+    desc:'自身不产繁荣，但每有一棵相邻的树，为你 +2 繁荣。',
+    fact:'地下菌丝网连接整片森林，树木通过它交换糖分与警告。',
+  },
+
+  /* —— 木本 —— */
+  {
+    id:'shrub', name:'灌木', latin:'Frutex', art:'shrub',
+    kind:'creature', group:'woody', cost:2, nut:1, hp:3, vit:2, nutOut:0, waterUse:2, life:9,
+    allow:['grass','loam'], tags:['庇护','木质'],
+    desc:'相邻的生物每季回复 1 生命。灌丛是森林的育儿所。',
+    fact:'灌木层为鸟类和小兽提供了最密的遮蔽。',
+  },
+  {
+    id:'birch', name:'白桦', latin:'Betula', art:'birch',
+    kind:'creature', group:'woody', cost:3, nut:1, hp:4, vit:3, nutOut:0, waterUse:3, life:12,
+    allow:['grass','loam'], tags:['乔木','先锋树'],
+    desc:'最先长起来的树。耗水不少。',
+    fact:'白桦是典型的先锋树种，能在火烧迹地上第一批立起来。',
+  },
+  {
+    id:'oak', name:'橡树', latin:'Quercus', art:'oak',
+    kind:'creature', group:'woody', cost:4, nut:2, hp:6, vit:5, nutOut:0, waterUse:4, life:16,
+    allow:['grass','loam'], tags:['乔木','巨木'],
+    desc:'要 3 点养分才种得下，耗水很大，但繁荣产出最高。',
+    fact:'一棵成年橡树能供养数百种昆虫，是温带森林的心脏。',
+  },
+
+  /* —— 水生 —— */
+  {
+    id:'reed', name:'芦苇', latin:'Phragmites', art:'reed',
+    kind:'creature', group:'aquatic', cost:2, hp:2, vit:2, nutOut:0, waterUse:-3, life:6,
+    allow:['water','marsh'], tags:['水生','净水'],
+    desc:'每季反向补水 3 点。种在水边，稳住湿度。',
+    fact:'芦苇带是水体与陆地之间最繁忙的边界面。',
+  },
+  {
+    id:'lily', name:'睡莲', latin:'Nymphaea', art:'lily',
+    kind:'creature', group:'aquatic', cost:3, nut:1, hp:2, vit:3, nutOut:0, waterUse:-2, life:8,
+    allow:['water'], tags:['水生'],
+    desc:'浮在水面上，给水下的生命挡太阳。',
+    fact:'睡莲的叶片能托起比自己重几十倍的雨滴。',
+  },
+
+  /* —— 昆虫 —— */
+  {
+    id:'bee', name:'蜜蜂', latin:'Apis', art:'bee',
+    kind:'creature', group:'insect', cost:2, hp:1, vit:1, nutOut:0, waterUse:0, life:4,
+    allow:['grass','loam'], tags:['授粉'],
+    desc:'每一朵相邻的花，为它 +1 繁荣。花越多，它越忙。',
+    fact:'全球约三分之一的食物依赖传粉者。',
+  },
+  {
+    id:'ant', name:'蚂蚁', latin:'Formicidae', art:'ant',
+    kind:'creature', group:'insect', cost:1, hp:2, vit:1, nutOut:1, waterUse:0, life:5,
+    allow:['grass','loam','deadwood'], tags:['搬运'],
+    desc:'每季 +1 养分，还会把种子搬去别处。',
+    fact:'蚂蚁搬运的种子，比风播散的走得更远、活得更久。',
+  },
+
+  /* —— 小型兽 —— */
+  {
+    id:'mouse', name:'田鼠', latin:'Microtus', art:'mouse',
+    kind:'creature', group:'animal', cost:2, hp:2, vit:2, nutOut:-1, waterUse:0, life:4,
+    allow:['grass','loam'], tags:['小型兽'],
+    desc:'繁荣 +2，但每季吃掉 1 点养分。它是猎物的基础。',
+    fact:'小型哺乳动物是猛禽与狐狸之间最关键的一环。',
+  },
+  {
+    id:'rabbit', name:'野兔', latin:'Lepus', art:'rabbit',
+    kind:'creature', group:'animal', cost:3, hp:2, vit:3, nutOut:0, waterUse:0, life:4,
+    allow:['grass','loam'], tags:['小型兽'],
+    desc:'繁荣 +3。草地够多时，狐狸会为了它而来。',
+    fact:'野兔一天要吃下自己体重十分之一的草。',
+  },
+
+  /* —— 地形 —— */
+  {
+    id:'sow', name:'播种', latin:'Semen', art:'soil', kind:'terrain', cost:1, group:'terrain',
+    desc:'把一块荒地变成草地。',
+    fact:'表土的形成，每厘米需要上百年。',
+  },
+  {
+    id:'enrich', name:'腐殖', latin:'Humus', art:'soil', kind:'terrain', cost:2, group:'terrain',
+    desc:'把一块土地变成沃土。沃土上的生物繁荣 +1。',
+    fact:'腐殖质能让土壤保水能力提高数倍。',
+  },
+  {
+    id:'dig', name:'掘塘', latin:'Aqua', art:'water', kind:'terrain', cost:2, group:'terrain',
+    desc:'把一块土地变成水域。水域每季向四周补水。',
+    fact:'一个小水塘能养活整片森林的饮水量。',
+  },
+  {
+    id:'snag', name:'枯立木', latin:'Lignum', art:'deadwood', kind:'terrain', cost:1, group:'terrain',
+    desc:'把一块土地变成枯木。枯木 2 季后化为沃土。',
+    fact:'枯木是森林里最被低估的资产：上百种生物在其中安家。',
+  },
+
+  /* —— 自然 —— */
+  {
+    id:'rain', name:'春雨', latin:'Pluvia', art:'water', kind:'spell', cost:2, group:'spell',
+    desc:'湿度 +30，所有植物回复 1 生命。',
+    fact:'一场春雨能让草原在两周内彻底改换颜色。',
+  },
+  {
+    id:'sun', name:'夏阳', latin:'Sol', art:'flower', kind:'spell', cost:2, group:'spell',
+    desc:'立刻获得 8 点繁荣。',
+    fact:'光合作用的效率，决定了整条食物链能承载多少生命。',
+  },
+  {
+    id:'thunder', name:'惊雷', latin:'Tonitrus', art:'mushroom', kind:'spell', cost:3, group:'spell',
+    desc:'立刻获得 4 点养分，所有真菌回复 2 生命。',
+    fact:'雷电把空气中的氮变成可溶的形态，随雨落进土壤。',
+  },
+  {
+    id:'wind', name:'秋风', latin:'Ventus', art:'grass', kind:'spell', cost:2, group:'spell',
+    desc:'抽取 2 张牌。',
+    fact:'风是森林迁徙的载体，也是种子最常见的旅行方式。',
+  },
 ];
 
-let currentRound=0,solvedCount=0,selectedCardIndex=-1;
-  function drawEarth(score) {
-    const canvas = document.getElementById('earthCanvas');
-    const ctx = canvas.getContext('2d');
-    const px = 5; const cols = canvas.width/px; const rows = canvas.height/px;
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    for(let i=0; i<cols; i++){
-        for(let j=0; j<rows; j++){
-            const dx = i - cols/2 + 0.5; const dy = j - rows/2 + 0.5;
-            if(dx*dx + dy*dy < (cols/2 - 1)*(cols/2 - 1)){
-                let c;
-                const isLand = Math.sin(i) * Math.cos(j) > 0;
-                if(score === 3) c = isLand ? '#2ecc71' : '#3498db';
-                else if(score === 2) c = isLand ? '#f4d03f' : '#5dade2'; 
-                else if(score === 1) c = isLand ? (Math.random()>0.5?'#d35400':'#7f8c8d') : '#2c3e50';
-                else c = isLand ? '#3e2723' : '#212121';
-                ctx.fillStyle = c; ctx.fillRect(i*px, j*px, px, px);
-            }
-        }
+/* 起始牌组 12 张 */
+const STARTER_DECK = [
+  'moss','moss','moss','lichen',
+  'weed','weed','clover','clover',
+  'wildflower','fern',
+  'shrub',
+  'sow','dig',
+];
+
+/* =====================================================================
+   迁徙物种 —— 只能靠创造条件吸引，不能主动种植
+   need: [维度, 键, 数量]   维度 = terrain | group
+   ===================================================================== */
+const VISITORS = [
+  {
+    id:'butterfly', name:'凤蝶', latin:'Papilio', art:'butterfly',
+    group:'insect', vit:2, waterUse:0, life:3, tags:['授粉'],
+    need:[['group','flower',3]],
+    req:'场上有 3 株开花植物',
+    note:'你的花田已经够香了。',
+    desc:'相邻每朵花 +1 繁荣。',
+    fact:'蝴蝶能看见紫外线，花上的“降落跑道”其实是一组人类看不见的纹样。',
+  },
+  {
+    id:'frog', name:'青蛙', latin:'Anura', art:'frog',
+    group:'animal', vit:3, waterUse:0, life:4, tags:['水生'],
+    need:[['terrain','water',1],['terrain','grass',2]],
+    req:'1 处水域 + 2 块草地',
+    note:'有水，就有蛙鸣。',
+    desc:'它的出现，说明这片土地的水土循环稳住了。',
+    fact:'青蛙用皮肤呼吸，是水质最诚实的指标。',
+  },
+  {
+    id:'firefly', name:'萤火虫', latin:'Lampyridae', art:'firefly',
+    group:'insect', vit:2, waterUse:0, life:3, tags:['夜光'],
+    need:[['terrain','marsh',2]],
+    req:'2 块湿地',
+    note:'夜里，湿地开始发光。',
+    desc:'每有一块相邻湿地，额外 +1 繁荣。',
+    fact:'萤火虫的冷光效率接近 100%，几乎没有热损耗。',
+  },
+  {
+    id:'tit', name:'山雀', latin:'Parus', art:'bird',
+    group:'bird', vit:4, waterUse:0, life:4, tags:['播种'],
+    need:[['group','woody',2]],
+    req:'2 棵木本植物',
+    note:'第一只鸟落在了你的树上。',
+    desc:'每季把一颗种子撒到随机一块草地。',
+    fact:'山雀秋天会把种子藏进上千个地方，然后忘掉其中大半。',
+  },
+  {
+    id:'owl', name:'猫头鹰', latin:'Strigiformes', art:'owl',
+    group:'bird', vit:5, waterUse:0, life:6, tags:['夜行'],
+    need:[['terrain','deadwood',2]],
+    req:'2 处枯木',
+    note:'它住在你留下的枯木里。',
+    desc:'保留枯木，是给夜行者的礼物。',
+    fact:'猫头鹰的羽毛边缘是梳齿状的，飞行几乎无声。',
+  },
+  {
+    id:'fox', name:'狐狸', latin:'Vulpes', art:'fox',
+    group:'predator', vit:5, waterUse:0, life:5, tags:['捕食'],
+    need:[['group','animal',2]],
+    req:'2 只小型兽',
+    note:'食物链出现了第一个捕食者。',
+    desc:'每季吃掉相邻的一只小兽，额外 +3 繁荣。',
+    fact:'一只狐狸每年能抑制数百只啮齿动物的数量。',
+  },
+  {
+    id:'deer', name:'鹿', latin:'Cervus', art:'deer',
+    group:'animal', vit:6, waterUse:1, life:6, tags:['大型兽'],
+    need:[['terrain','grass',6]],
+    req:'6 块草地',
+    note:'草地连成片了，鹿群就来了。',
+    desc:'它们吃草，也把种子踩进土里。',
+    fact:'鹿是森林更新的关键：它们啃食灌木，让光线重新落到地面。',
+  },
+  {
+    id:'hawk', name:'苍鹰', latin:'Accipiter', art:'hawk',
+    group:'predator', vit:8, waterUse:0, life:5, tags:['捕食','顶级'],
+    need:[['group','woody',3],['group','animal',3]],
+    req:'3 棵木本 + 3 只动物',
+    note:'它盘旋在最高处。你的森林，已经完整了。',
+    desc:'食物链的顶端。整个生态的最终证明。',
+    fact:'顶级捕食者的存在，意味着这条食物链每一环都还健康。',
+  },
+];
+
+/* 季节 */
+const SEASONS = [
+  { key:'spring', cn:'春', name:'春 · 生', hint:'万物萌动',
+    rules:['所有生物回复 1 生命','先锋植物当季繁荣 +1'] },
+  { key:'summer', cn:'夏', name:'夏 · 长', hint:'光合鼎盛',
+    rules:['植物繁荣产出 ×2','耗水量 ×1.5'] },
+  { key:'autumn', cn:'秋', name:'秋 · 收', hint:'落叶归根',
+    rules:['季末获得 +3 养分','抽牌 +1'] },
+  { key:'winter', cn:'冬', name:'冬 · 藏', hint:'静默守候',
+    rules:['植物繁荣产出 ×0.5','所有生物回复 1 生命，季末 +2 养分'] },
+];
+
+/* 地形对繁荣的修正 */
+const TERRAIN_VIT = { barren:-1, grass:0, loam:1, water:0, marsh:1, deadwood:0 };
+
+
+/* =====================================================================
+   万物生 · audio.js
+   程序化环境音乐 —— 不使用任何音频文件，全部由 WebAudio 实时合成。
+   四层：底层和声（pad） / 风声底噪 / 五声音阶拨弦 / 偶尔的鸟鸣
+   ===================================================================== */
+const Sound = (function(){
+  'use strict';
+
+  const MODES = {
+    spring: { root: 62, scale: [0, 2, 4, 7, 9] },   // D 大调五声
+    summer: { root: 64, scale: [0, 2, 4, 7, 11] },  // E
+    autumn: { root: 60, scale: [0, 3, 5, 7, 10] },  // C 小调五声
+    winter: { root: 57, scale: [0, 2, 3, 7, 10] },  // A
+  };
+
+  let ctx = null, master = null, bus = null;
+  let pad = null, padGain = null, padOscs = null, padLfo = null;
+  let windGain = null;
+  let enabled = false, built = false;
+  let season = 'spring';
+  let mode = MODES.spring;
+  let melodyTimer = null;
+
+  const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+  const rnd  = (a, b) => a + Math.random() * (b - a);
+
+  function impulse(sec, decay){
+    const rate = ctx.sampleRate, len = Math.floor(rate * sec);
+    const buf = ctx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++){
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++){
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+      }
     }
+    return buf;
+  }
+
+  function build(){
+    if (built) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+
+    master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+
+    bus = ctx.createGain();
+    bus.gain.value = 0.9;
+    bus.connect(master);
+
+    const conv = ctx.createConvolver();
+    conv.buffer = impulse(3.2, 2.7);
+    const wet = ctx.createGain();
+    wet.gain.value = 0.5;
+    bus.connect(conv); conv.connect(wet); wet.connect(master);
+
+    startPad();
+    startWind();
+    built = true;
+  }
+
+  /* ---- 和声垫 ---- */
+  function startPad(){
+    padGain = ctx.createGain();
+    padGain.gain.value = 0;
+    padGain.connect(bus);
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 760;
+    lp.Q.value = 0.5;
+    lp.connect(padGain);
+
+    padOscs = [];
+    const voices = [[0.5, 0, 0.055], [1, 3, 0.038], [1.5, -4, 0.022]];
+    for (const [mult, det, g] of voices){
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = midi(mode.root) * mult;
+      o.detune.value = det;
+      const og = ctx.createGain();
+      og.gain.value = g;
+      o.connect(og); og.connect(lp); o.start();
+      padOscs.push({ o, mult });
+    }
+    // 滤波器缓慢呼吸
+    padLfo = ctx.createOscillator();
+    padLfo.frequency.value = 0.042;
+    const lg = ctx.createGain();
+    lg.gain.value = 300;
+    padLfo.connect(lg); lg.connect(lp.frequency); padLfo.start();
+
+    pad = { lp };
+  }
+
+  /* ---- 风 ---- */
+  function startWind(){
+    const len = ctx.sampleRate * 3;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++){
+      last = (last + (Math.random() * 2 - 1) * 0.02) * 0.996;
+      d[i] = last * 5.5;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 480;
+    bp.Q.value = 0.6;
+
+    windGain = ctx.createGain();
+    windGain.gain.value = 0;
+
+    src.connect(bp); bp.connect(windGain); windGain.connect(bus); src.start();
+
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.028;
+    const lg = ctx.createGain();
+    lg.gain.value = 190;
+    lfo.connect(lg); lg.connect(bp.frequency); lfo.start();
+  }
+
+  /* ---- 拨弦 ---- */
+  function pluck(note, when, vel){
+    if (!ctx) return;
+    const t = when == null ? ctx.currentTime : when;
+    const f = midi(note);
+    const o  = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+    const o2 = ctx.createOscillator(); o2.type = 'sine';     o2.frequency.value = f * 2.005;
+    const g  = ctx.createGain();
+    const g2 = ctx.createGain(); g2.gain.value = 0.22;
+    o2.connect(g2); g2.connect(g);
+    o.connect(g); g.connect(bus);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vel, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0006, t + 2.1);
+    o.start(t); o2.start(t); o.stop(t + 2.2); o2.stop(t + 2.2);
+  }
+
+  /* ---- 鸟鸣 ---- */
+  function chirp(){
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    const n = 2 + ((Math.random() * 2) | 0);
+    for (let i = 0; i < n; i++){
+      const t = t0 + i * rnd(0.09, 0.15);
+      const o = ctx.createOscillator(); o.type = 'sine';
+      const hi = rnd(2300, 3200);
+      o.frequency.setValueAtTime(hi, t);
+      o.frequency.exponentialRampToValueAtTime(hi * rnd(1.5, 2.1), t + 0.055);
+      o.frequency.exponentialRampToValueAtTime(hi * 0.8, t + 0.12);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.028, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0004, t + 0.16);
+      o.connect(g); g.connect(bus);
+      o.start(t); o.stop(t + 0.18);
+    }
+  }
+
+  /* ---- 旋律调度 ---- */
+  function schedule(){
+    clearTimeout(melodyTimer);
+    melodyTimer = setTimeout(() => {
+      if (!enabled || !ctx) return;
+      if (Math.random() < 0.74){
+        const oct = Math.random() < 0.32 ? 12 : 0;
+        const deg = mode.scale[(Math.random() * mode.scale.length) | 0];
+        pluck(mode.root + deg + oct, ctx.currentTime, rnd(0.045, 0.075));
+      }
+      if ((season === 'spring' || season === 'summer') && Math.random() < 0.24) chirp();
+      schedule();
+    }, rnd(1500, 3600));
+  }
+
+  /* ---- 对外接口 ---- */
+  function init(){
+    if (built) return;
+    build();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+
+  function setOn(v){
+    init();
+    if (!ctx) return false;
+    enabled = v;
+    const t = ctx.currentTime;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(v ? 0.62 : 0, t + (v ? 2.2 : 0.8));
+    if (padGain) padGain.gain.linearRampToValueAtTime(v ? 1 : 0, t + (v ? 4 : 1));
+    if (windGain) windGain.gain.linearRampToValueAtTime(v ? 0.06 : 0, t + (v ? 4 : 1));
+    if (v){ if (ctx.state === 'suspended') ctx.resume(); schedule(); }
+    else clearTimeout(melodyTimer);
+    return enabled;
+  }
+
+  function toggle(){
+    return setOn(!enabled);
+  }
+
+  function setSeason(key){
+    season = MODES[key] ? key : 'spring';
+    mode = MODES[season];
+    if (!ctx || !padOscs) return;
+    const t = ctx.currentTime;
+    for (const { o, mult } of padOscs){
+      o.frequency.cancelScheduledValues(t);
+      o.frequency.setValueAtTime(o.frequency.value, t);
+      o.frequency.linearRampToValueAtTime(midi(mode.root) * mult, t + 5);
+    }
+  }
+
+  /* 交互音效 */
+  function place(){ if (enabled && ctx) pluck(mode.root + 12 + mode.scale[(Math.random() * 5) | 0], null, 0.05); }
+  function seasonChime(){
+    if (!enabled || !ctx) return;
+    const t = ctx.currentTime;
+    [0, 4, 7, 12].forEach((d, i) => pluck(mode.root + d, t + i * 0.09, 0.05));
+  }
+  function visitor(){ if (enabled && ctx) chirp(); }
+
+  return {
+    init, toggle, setOn, setSeason, place, seasonChime, visitor,
+    get on(){ return enabled; },
+  };
+})();
+
+
+/* =====================================================================
+   万物生 · tutorial.js
+   开场讲解的四屏内容 + 棋盘地形图例
+   ===================================================================== */
+
+/* 迷你 5×5 棋盘示意 */
+function tMiniGrid(fill){
+  let cells = '';
+  for (let i = 0; i < 25; i++){
+    let cls = 'mg-cell t-' + (fill && fill[i] ? fill[i].t : 'barren'), inner = '';
+    if (fill && fill[i] && fill[i].art) inner = artSVG(fill[i].art, 'tut' + i, 'mg-art');
+    cells += `<div class="${cls}">${inner}</div>`;
+  }
+  return `<div class="mini-grid">${cells}</div>`;
 }
 
-function startGame(){currentRound=0;solvedCount=0;document.getElementById('screen-start').classList.remove('active');document.getElementById('screen-game').classList.add('active');loadRound();}
+const TUTORIAL = [
+  {
+    k: 'land',
+    title: '一块死掉的土地',
+    text: '二十五格荒地。龟裂、干燥，什么也长不出来。',
+    sub: '你要做的只有一件事 —— 让它活过来。',
+    visual: () => tMiniGrid(),
+  },
+  {
+    k: 'pioneer',
+    title: '从最底层开始',
+    text: '荒地只能种<b>先锋植物</b>。苔藓扎下根，会把脚下的土变成草地；',
+    sub: '有了草地，才养得起花、树和动物。',
+    visual: () => `
+      <div class="tut-flow">
+        <div class="tut-cell t-barren">${artSVG('soil', 'tf1', 'mg-art')}</div>
+        <div class="tut-arrow">苔藓 →</div>
+        <div class="tut-cell t-grass">${artSVG('moss', 'tf2', 'mg-art')}</div>
+        <div class="tut-arrow">→</div>
+        <div class="tut-cell t-grass">${artSVG('flower', 'tf3', 'mg-art')}</div>
+        <div class="tut-arrow">→</div>
+        <div class="tut-cell t-loam">${artSVG('oak', 'tf4', 'mg-art')}</div>
+      </div>`,
+  },
+  {
+    k: 'res',
+    title: '三种资源，只有三种',
+    text: '光能每季回满，是出牌的费用 —— 而且<b>会随树木增多而增长</b>；养分跨季累积，用来种大树、让生物长大；',
+    sub: '湿度全场共用 —— 每株植物都在喝水，喝干了就枯萎。',
+    visual: () => `
+      <div class="tut-res">
+        <div><span class="tr-ic sun">${ICON_SUN}</span><b>光能</b><i>每季回满 · 随树木增长</i></div>
+        <div><span class="tr-ic nut">${ICON_NUT}</span><b>养分</b><i>跨季累积 · 种大树 · 生长</i></div>
+        <div><span class="tr-ic wat">${ICON_WATER}</span><b>湿度</b><i>全场共用 · 挖塘补水</i></div>
+      </div>`,
+  },
+  {
+    k: 'visit',
+    title: '有些生命，你种不下',
+    text: '凤蝶、山雀、狐狸、苍鹰 —— 它们<b>不会出现在你的牌里</b>。',
+    sub: '凑齐条件，它们自己会来。而每来一种新的生命，你就学会种一样新的东西。',
+    visual: () => `
+      <div class="tut-visit">
+        <div class="tv-item"><span>${artSVG('flower', 'tv1', 'mg-art')}×3</span><em>3 株开花植物</em></div>
+        <div class="tut-arrow">→</div>
+        <div class="tv-item arrive"><span>${artSVG('butterfly', 'tv2', 'mg-art')}</span><em>凤蝶迁入</em></div>
+      </div>`,
+  },
+];
 
-function loadRound(){
-    if(currentRound>=3){endGame();return;}
-    const data=gameData[currentRound];
-    document.getElementById('progress').innerText=solvedCount;
-    document.getElementById('crisis-title').innerText=data.crisis.title;
-    document.getElementById('crisis-desc').innerText=data.crisis.desc;
-    const feedbackEl=document.getElementById('feedback');
-    feedbackEl.innerText="";feedbackEl.className="feedback";
-    document.getElementById('hint').style.display="block";
-    const crisisBox=document.getElementById('crisis-box');
-    crisisBox.style.transform="scale(1)";crisisBox.style.borderColor="#e74c3c";crisisBox.style.backgroundColor="#fff";
-    const submitBtn=document.getElementById('submit-btn');
-    submitBtn.disabled=true;submitBtn.innerText="就决定是你了";
-    selectedCardIndex=-1;
-    const cardsArea=document.getElementById('cards-area');
-    cardsArea.innerHTML='';
-    data.cards.forEach((card,index)=>{
-        const cardEl=document.createElement('div');
-        cardEl.className='card';
-        cardEl.innerHTML=`<div class="icon">${card.icon}</div><div class="name">${card.name}<span class="sci">[${card.sci}]</span></div>`;
-        cardEl.onclick=()=>selectCard(index,cardEl);
-        cardsArea.appendChild(cardEl);
+/* 图标（与界面同款，直接内联，避免依赖加载顺序） */
+const ICON_SUN   = `<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.4v1.8M8 12.8v1.8M1.4 8h1.8M12.8 8h1.8M3.3 3.3l1.3 1.3M11.4 11.4l1.3 1.3M12.7 3.3l-1.3 1.3M4.6 11.4l-1.3 1.3"/></svg>`;
+const ICON_NUT   = `<svg class="ic" viewBox="0 0 16 16"><path d="M8 1.8 9.5 6.5 14.2 8 9.5 9.5 8 14.2 6.5 9.5 1.8 8 6.5 6.5Z"/></svg>`;
+const ICON_WATER = `<svg class="ic" viewBox="0 0 16 16"><path d="M8 2.2C8 2.2 4 6.9 4 9.4a4 4 0 0 0 8 0C12 6.9 8 2.2 8 2.2Z"/></svg>`;
+
+/* 地形图例 */
+function terrainLegendHTML(){
+  const keys = ['barren','grass','loam','water','marsh','deadwood'];
+  return keys.map(k => {
+    const t = TERRAIN[k];
+    const can = CARDS.filter(c => c.kind === 'creature' && c.allow && c.allow.indexOf(k) >= 0);
+    const names = can.map(c => c.name).join('、') || '——';
+    return `<div class="lg-row">
+      <div class="lg-swatch t-${k}"></div>
+      <div class="lg-body">
+        <div class="lg-head"><b>${t.name}</b><span>${t.role}</span></div>
+        <div class="lg-note">${t.note}</div>
+        <div class="lg-tips">${(t.tips || []).map(x => `<span>${x}</span>`).join('')}</div>
+        <div class="lg-can"><i>可种</i>${names}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+
+/* =====================================================================
+   万物生 · Wildgrowth
+   game.js — 核心循环与界面
+   ===================================================================== */
+(function(){
+'use strict';
+
+const W = BAL.boardW, H = BAL.boardH, N = W * H;
+
+const CARD_BY_ID = {};
+CARDS.forEach(c => CARD_BY_ID[c.id] = c);
+const VISITOR_BY_ID = {};
+VISITORS.forEach(v => VISITOR_BY_ID[v.id] = v);
+VISITORS.forEach(v => { v.isVisitor = true; });
+
+const PLANT_GROUPS = ['pioneer','grass','flower','woody','fungus','aquatic'];
+
+/* 卡面插画取景框：把 0 0 100 100 的画布裁到植物实际占据的区域，让小图更清楚 */
+const CVB = '13 15 74 76';
+
+/* 桌面端（有悬停能力）才启用浮动说明 */
+const HAS_HOVER = !!(window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches);
+
+/* 邻接表 */
+const NEIGH = [];
+for (let i = 0; i < N; i++){
+  const r = (i / W) | 0, c = i % W;
+  const a = [];
+  if (r > 0)     a.push(i - W);
+  if (r < H - 1) a.push(i + W);
+  if (c > 0)     a.push(i - 1);
+  if (c < W - 1) a.push(i + 1);
+  NEIGH.push(a);
+}
+
+/* ---------------- 工具 ---------------- */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function el(tag, cls, html){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+function shuffle(a){
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function tagsOf(def){ return (def && def.tags) || []; }
+function isPlant(def){ return def && PLANT_GROUPS.indexOf(def.group) >= 0; }
+function seasonOf(n){ return SEASONS[((n - 1) % 4 + 4) % 4]; }
+
+/* ---------------- 状态 ---------------- */
+let S = null;
+let uid = 0;
+const ui = { sel:null, busy:false, dirty:{}, picking:false };
+
+/* 每局随机撒 1–2 块地貌，让开局不一样 */
+function seedTerrain(tiles){
+  const spots = shuffle(Array.from({ length:N }, (_, i) => i));
+  const n = Math.random() < 0.45 ? 1 : 2;
+  for (let k = 0; k < n; k++){
+    const i = spots[k];
+    const r = Math.random();
+    tiles[i].terrain = r < 0.42 ? T.WATER : r < 0.72 ? T.MARSH : T.LOAM;
+  }
+  return tiles;
+}
+
+function newState(){
+  const tiles = seedTerrain(Array.from({ length:N }, () => ({ terrain:T.BARREN, c:null, decay:0 })));
+  return {
+    season: 1,
+    sun: BAL.startSun,
+    sunMax: BAL.startSun,
+    nutrient: 0,
+    water: BAL.waterStart,
+    vitality: 0,
+    lastGain: 0,
+    tiles,
+    deck: shuffle(STARTER_DECK.slice()),
+    hand: [],
+    discard: [],
+    owned: new Set(STARTER_DECK),
+    seen: {},
+    log: [],
+    over: false,
+    planted: 0,
+    deaths: 0,
+    drafts: 0,
+    events: 0,
+    startTiles: tiles.map(t => t.terrain),
+  };
+}
+
+/* 光能上限随木本植物增长 —— 树撑起天空，也撑起你的行动力 */
+function calcSunMax(){
+  const woody = countGroup('woody');
+  return Math.min(BAL.sunCap, BAL.sunBase + Math.ceil(woody / BAL.sunPerWoody));
+}
+function woodyToNextSun(){
+  const woody = countGroup('woody');
+  if (woody === 0) return { need: 1, woody };
+  const next = woody % 2 === 0 ? woody + 1 : woody + 2;
+  return { need: next - woody, woody, next };
+}
+
+/* 光能上限的提示：保证与实际将发生的变化一致 */
+function sunHint(){
+  if (S.sunMax >= BAL.sunCap) return '';
+  const woody = countGroup('woody');
+  const pending = calcSunMax();
+  if (pending > S.sunMax) return `下一季开始，光能上限会提到 <b>${pending}</b>。`;
+  if (woody === 0) return '';
+  const need = woody % 2 === 0 ? 1 : 2;
+  return `再种 <b>${need}</b> 株木本，光能上限就能提到 <b>${pending + 1}</b>。`;
+}
+
+/* ---------------- 日志 ---------------- */
+function log(msg, cls){
+  S.log.unshift({ msg, cls: cls || '', s: S.season });
+  if (S.log.length > 60) S.log.pop();
+  renderLog();
+}
+function renderLog(){
+  const box = $('#log');
+  if (!box) return;
+  box.innerHTML = S.log.slice(0, 22).map(e =>
+    `<div class="log-row ${e.cls}"><span class="log-s">${seasonOf(e.s).cn}</span><span>${e.msg}</span></div>`
+  ).join('');
+  $('#logCount').textContent = S.log.length ? String(S.log.length) : '';
+}
+
+/* ---------------- 提示 ---------------- */
+let toastTimer = [];
+function toast(msg, cls){
+  const box = $('#toasts');
+  const t = el('div', 'toast ' + (cls || ''), msg);
+  box.appendChild(t);
+  requestAnimationFrame(() => t.classList.add('in'));
+  const tm = setTimeout(() => {
+    t.classList.remove('in');
+    setTimeout(() => t.remove(), 400);
+  }, 2600);
+  toastTimer.push(tm);
+  if (box.children.length > 5) box.firstElementChild.remove();
+}
+
+/* ---------------- 卡牌工具 ---------------- */
+function costOf(card){
+  let c = card.cost;
+  if (seasonOf(S.season).key === 'spring' && card.tags && card.tags.indexOf('先锋') >= 0) c = Math.max(0, c);
+  return c;
+}
+function canAfford(card){
+  return S.sun >= costOf(card) && S.nutrient >= (card.nut || 0);
+}
+function validTiles(card){
+  const out = [];
+  if (!card) return out;
+  if (card.kind === 'creature'){
+    for (let i = 0; i < N; i++){
+      const t = S.tiles[i];
+      if (t.c) continue;
+      if (card.allow && card.allow.indexOf(t.terrain) < 0) continue;
+      out.push(i);
+    }
+  } else if (card.kind === 'terrain'){
+    for (let i = 0; i < N; i++){
+      const t = S.tiles[i];
+      if (t.c) continue;
+      let want = null;
+      if (card.id === 'sow')    want = T.GRASS;
+      if (card.id === 'enrich') want = T.LOAM;
+      if (card.id === 'dig')    want = T.WATER;
+      if (card.id === 'snag')   want = T.DEAD;
+      if (t.terrain !== want) out.push(i);
+    }
+  } else {
+    out.push(-1);
+  }
+  return out;
+}
+
+/* ---------------- 出牌 ---------------- */
+function drawCards(n){
+  for (let k = 0; k < n; k++){
+    if (!S.deck.length){
+      if (!S.discard.length) break;
+      S.deck = shuffle(S.discard.slice());
+      S.discard = [];
+    }
+    S.hand.push(S.deck.pop());
+  }
+}
+
+function playCard(idx, tile){
+  if (ui.busy || S.over) return;
+  const card = CARD_BY_ID[S.hand[idx]];
+  if (!card) return;
+  if (!canAfford(card)) { toast('光能或养分不够', 'bad'); return; }
+
+  const tiles = validTiles(card);
+  if (tiles.indexOf(tile) < 0) return;
+
+  const cardEl = document.querySelector('.card[data-idx="' + idx + '"]');
+  const from = cardEl ? cardEl.getBoundingClientRect() : null;
+  const to   = (tile >= 0 && tileEls[tile]) ? tileEls[tile].getBoundingClientRect() : null;
+
+  S.sun       -= costOf(card);
+  S.nutrient  -= (card.nut || 0);
+  S.hand.splice(idx, 1);
+  S.discard.push(card.id);
+
+  if (card.kind === 'creature'){
+    plantOn(tile, card);
+  } else if (card.kind === 'terrain'){
+    const t = S.tiles[tile];
+    t.terrain = card.id === 'sow' ? T.GRASS : card.id === 'enrich' ? T.LOAM : card.id === 'dig' ? T.WATER : T.DEAD;
+    t.decay = 0;
+    ui.dirty[tile] = 'pop';
+    log(`改造了土地：${TERRAIN[t.terrain].name}`, 'good');
+  } else {
+    applySpell(card);
+  }
+  Sound.place();
+  ui.sel = null;
+  renderAll();
+  if (from && to) flyGhost(from, to, card.art);
+}
+
+function plantOn(i, def, isVisitor){
+  const t = S.tiles[i];
+  const hp = def.hp != null ? def.hp : 2;
+  t.c = {
+    key: 'k' + (++uid),
+    def,
+    isVisitor: !!isVisitor,
+    hp, maxHp: hp,
+    age: 0,
+  };
+  S.planted++;
+  ui.dirty[i] = 'pop';
+  if (isVisitor){
+    S.seen[def.id] = true;
+    toast(`🕊 ${def.name} 迁徙而来 —— ${def.note}`, 'visit');
+    log(`<b>${def.name}</b> 迁徙而来。${def.note}`, 'visit');
+  } else {
+    log(`种下了 <b>${def.name}</b>。`, '');
+  }
+}
+
+function applySpell(card){
+  if (card.id === 'rain'){
+    S.water = Math.min(BAL.waterMax, S.water + 30);
+    eachCrea((i, t) => { if (isPlant(t.c.def)) heal(i, 1); });
+    log('春雨落下，湿度 +30。', 'good');
+    ui.dirtyAll = true;
+  } else if (card.id === 'sun'){
+    S.vitality += 8;
+    log('夏日当空，繁荣 +8。', 'good');
+  } else if (card.id === 'thunder'){
+    S.nutrient += 4;
+    eachCrea((i, t) => { if (t.c.def.group === 'fungus') heal(i, 2); });
+    log('惊雷滚过，养分 +4。', 'good');
+  } else if (card.id === 'wind'){
+    drawCards(2);
+    log('秋风穿过林间，抽 2 张牌。', '');
+  }
+}
+
+function eachCrea(fn){
+  for (let i = 0; i < N; i++){
+    const t = S.tiles[i];
+    if (t.c) fn(i, t);
+  }
+}
+function heal(i, n){
+  const c = S.tiles[i].c;
+  if (!c) return;
+  c.hp = Math.min(c.maxHp, c.hp + n);
+}
+
+/* ---------------- 繁荣计算 ---------------- */
+function creatureVitParts(i){
+  const t = S.tiles[i], c = t.c;
+  if (!c) return null;
+  const d = c.def;
+  const sk = seasonOf(S.season).key;
+  const parts = [];
+  parts.push({ k:'基础', v: d.vit || 0 });
+
+  const tv = TERRAIN_VIT[t.terrain] || 0;
+  if (tv) parts.push({ k: TERRAIN[t.terrain].name, v: tv });
+  if (c.growth) parts.push({ k:'生长', v: c.growth });
+
+  const nb = NEIGH[i].map(j => S.tiles[j]).filter(x => x.c);
+  const cntFlex = tag => nb.filter(x => tagsOf(x.c.def).indexOf(tag) >= 0).length;
+
+  if (tagsOf(d).indexOf('授粉') >= 0){ const n = cntFlex('花'); if (n) parts.push({ k:'授粉', v:n }); }
+  if (tagsOf(d).indexOf('菌根') >= 0){ const n = cntFlex('乔木') * 2; if (n) parts.push({ k:'菌根', v:n }); }
+  if (d.id === 'firefly'){
+    const n = NEIGH[i].filter(j => S.tiles[j].terrain === T.MARSH).length;
+    if (n) parts.push({ k:'湿地', v:n });
+  }
+  if (sk === 'spring' && tagsOf(d).indexOf('先锋') >= 0) parts.push({ k:'春·先锋', v:1 });
+
+  let v = parts.reduce((a, p) => a + p.v, 0);
+  let mult = 1;
+  if (sk === 'summer' && isPlant(d)) mult = 2;
+  if (sk === 'winter' && isPlant(d)) mult = 0.5;
+  if (mult !== 1) v = Math.floor(v * mult);
+
+  return { parts, mult, total: Math.max(0, Math.round(v)) };
+}
+function creatureVit(i){
+  const p = creatureVitParts(i);
+  return p ? p.total : 0;
+}
+
+function totalVit(){ let s = 0; for (let i = 0; i < N; i++) if (S.tiles[i].c) s += creatureVit(i); return s; }
+function countTerrain(kind){ let s = 0; for (let i = 0; i < N; i++) if (S.tiles[i].terrain === kind) s++; return s; }
+function countGroup(g){ let s = 0; for (let i = 0; i < N; i++) if (S.tiles[i].c && S.tiles[i].c.def.group === g) s++; return s; }
+
+/* ---------------- 季节结算 ---------------- */
+function endSeason(){
+  if (ui.busy || S.over || ui.picking) return;
+  ui.busy = true;
+  ui.sel = null;
+  ui.dirty = {};
+
+  const sk = seasonOf(S.season).key;
+  const sc = seasonOf(S.season);
+  const v0 = S.vitality, n0 = S.nutrient, w0 = S.water;
+
+  /* 1 · 繁荣 */
+  let gain = 0;
+  const tickTiles = [];
+  for (let i = 0; i < N; i++){
+    if (!S.tiles[i].c) continue;
+    const v = creatureVit(i);
+    if (v > 0){ gain += v; tickTiles.push({ i, v }); }
+  }
+  S.vitality += gain;
+  S.lastGain = gain;
+
+  /* 2 · 养分 */
+  let nutGain = 0;
+  eachCrea((i, t) => { nutGain += (t.c.def.nutOut || 0); });
+  if (sk === 'autumn') nutGain += 3;
+  if (sk === 'winter') nutGain += 2;
+  S.nutrient = Math.max(0, S.nutrient + nutGain);
+
+  /* 3 · 湿度 */
+  let use = 0;
+  eachCrea((i, t) => {
+    let u = t.c.def.waterUse || 0;
+    if (u > 0 && sk === 'summer') u = Math.ceil(u * 1.5);
+    use += u;
+  });
+  const rain = { spring:7, summer:2, autumn:6, winter:5 }[sk] || 5;
+  const upkeep = rain + countTerrain(T.WATER) * 5 + countTerrain(T.MARSH) * 3 - use;
+  S.water = Math.max(0, Math.min(BAL.waterMax, S.water + upkeep));
+  const drought = upkeep < 0 && S.water <= 0;
+
+  /* 4 · 老化 */
+  eachCrea((i, t) => { t.c.age++; });
+
+  /* 5 · 死亡判定 */
+  const deaths = [];
+  for (let i = 0; i < N; i++){
+    const t = S.tiles[i];
+    if (!t.c) continue;
+    const d = t.c.def;
+    let dead = false;
+    if (drought && isPlant(d)){ t.c.hp--; }
+    if (t.c.hp <= 0) dead = true;
+    if (!dead && d.life && t.c.age > d.life && Math.random() < BAL.oldAgeChance) dead = true;
+    if (dead) deaths.push(i);
+  }
+  for (const i of deaths) killCreature(i);
+
+  /* 6 · 地形演替 */
+  for (let i = 0; i < N; i++){
+    const t = S.tiles[i];
+    if (t.terrain === T.DEAD){
+      t.decay++;
+      if (t.decay >= BAL.decaySeasons && !t.c){ t.terrain = T.LOAM; t.decay = 0; ui.dirty[i] = 'pop'; }
+      continue;
+    }
+    if (!t.c) continue;
+    const d = t.c.def;
+    if (d.id === 'moss' && t.terrain === T.BARREN){ t.terrain = T.GRASS; ui.dirty[i] = 'pop'; }
+    if (d.id === 'mushroom' && (t.terrain === T.GRASS || t.terrain === T.BARREN)){ t.terrain = T.LOAM; ui.dirty[i] = 'pop'; }
+    if (d.id === 'reed' && t.terrain === T.WATER){ t.terrain = T.MARSH; ui.dirty[i] = 'pop'; }
+  }
+  // 水域润湿荒地
+  for (let i = 0; i < N; i++){
+    if (S.tiles[i].terrain !== T.BARREN || S.tiles[i].c) continue;
+    const wetNb = NEIGH[i].filter(j => S.tiles[j].terrain === T.WATER || S.tiles[j].terrain === T.MARSH).length;
+    const liveNb = NEIGH[i].filter(j => S.tiles[j].c).length;
+    if (wetNb && Math.random() < 0.35){ S.tiles[i].terrain = T.MARSH; ui.dirty[i] = 'pop'; }
+    else if (liveNb >= 2 && Math.random() < 0.30){ S.tiles[i].terrain = T.GRASS; ui.dirty[i] = 'pop'; }
+  }
+
+  /* 7 · 扩散与特技 */
+  const births = [];
+  for (let i = 0; i < N; i++){
+    const t = S.tiles[i];
+    if (!t.c) continue;
+    const d = t.c.def;
+    if (tagsOf(d).indexOf('扩散') >= 0 && Math.random() < BAL.spreadChance){
+      const free = NEIGH[i].filter(j => !S.tiles[j].c && (S.tiles[j].terrain === T.GRASS || S.tiles[j].terrain === T.LOAM));
+      if (free.length) births.push({ at: free[(Math.random() * free.length) | 0], def: d });
+    }
+    if (d.id === 'tit'){
+      const free = [];
+      for (let j = 0; j < N; j++) if (!S.tiles[j].c && S.tiles[j].terrain === T.GRASS) free.push(j);
+      if (free.length){ S.tiles[free[(Math.random() * free.length) | 0]].terrain = T.GRASS; }
+    }
+  }
+  for (const b of births){
+    if (S.tiles[b.at].c) continue;
+    const hp = b.def.hp || 1;
+    S.tiles[b.at].c = { key:'k' + (++uid), def:b.def, isVisitor:false, hp:1, maxHp:hp, age:0 };
+    S.planted++;
+    ui.dirty[b.at] = 'pop';
+  }
+
+  /* 8 · 共生回复 */
+  for (let i = 0; i < N; i++){
+    const t = S.tiles[i];
+    if (!t.c) continue;
+    const sh = NEIGH[i].some(j => S.tiles[j].c && tagsOf(S.tiles[j].c.def).indexOf('庇护') >= 0);
+    if (sh) heal(i, 1);
+  }
+
+  /* 9 · 迁入 */
+  const arrivals = checkVisitors();
+
+  /* 10 · 先展示本季结果，再进入下一季 */
+  S.lastGain = gain;
+  renderAll();
+
+  if (arrivals.length) setTimeout(() => Sound.visitor(), 900);
+
+  const res = {
+    season: sc,
+    index: S.season,
+    vit: gain,
+    nut: S.nutrient - n0,
+    water: S.water - w0,
+    deaths: deaths.length,
+    births: births.length,
+    arrivals,
+    drought,
+  };
+
+  showSeasonResult(res, () => {
+    S.season++;
+    S.sun = S.sunMax;
+    const sk2 = seasonOf(S.season);
+    const target = BAL.handSize + (sk2.key === 'autumn' ? 1 : 0);
+    if (S.hand.length < target) drawCards(target - S.hand.length);
+    if (sk2.key === 'spring'){ eachCrea((i, t) => heal(i, 1)); }
+
+    // 光能上限随木本生长
+    const newMax = calcSunMax();
+    let sunUp = false;
+    if (newMax > S.sunMax){ S.sunMax = newMax; S.sun = newMax; sunUp = true; }
+
+    Sound.setSeason(sk2.key);
+    Sound.seasonChime();
+    renderAll();
+    updateWeather(sk2.key);
+    flashSeason(sk2);
+    ui.busy = false;
+    saveGame();
+
+    if (sunUp) setTimeout(() => toast(`树木撑起了天空 —— 光能上限 <b>${newMax}</b>`, 'gain'), 500);
+
+    if (S.season > BAL.maxSeasons){ finish(); return; }
+
+    // 季间的选卡与事件
+    runInterludes(arrivals, null);
+  });
+
+  // 每株生物头顶浮出它这一季的产出
+  if (!AUTO_MODE) floatGains(tickTiles.map((o, k) => ({ i:o.i, v:o.v, d:k * 22 })));
+}
+
+function killCreature(i){
+  const t = S.tiles[i];
+  if (!t.c) return;
+  t.c = null;
+  S.deaths++;
+  S.nutrient += 1;
+  if (t.terrain !== T.WATER) { t.terrain = T.DEAD; t.decay = 0; }
+  ui.dirty[i] = 'pop';
+}
+
+function checkVisitors(){
+  const got = [];
+  for (const v of VISITORS){
+    if (S.tiles.some(t => t.c && t.c.def.id === v.id)) continue;
+    let ok = true;
+    for (const [dim, key, num] of v.need){
+      const c = dim === 'terrain' ? countTerrain(key) : countGroup(key);
+      if (c < num) { ok = false; break; }
+    }
+    if (!ok) continue;
+    if (Math.random() > BAL.visitChance) continue;
+
+    // 找合适落点
+    const spots = [];
+    for (let i = 0; i < N; i++){
+      const t = S.tiles[i];
+      if (t.c) continue;
+      if (v.group === 'bird'){ if (t.terrain === T.GRASS || t.terrain === T.LOAM) spots.push(i); }
+      else if (['aquatic'].indexOf(v.group) >= 0){ if (t.terrain === T.WATER || t.terrain === T.MARSH) spots.push(i); }
+      else if (t.terrain === T.GRASS || t.terrain === T.LOAM) spots.push(i);
+    }
+    if (!spots.length) continue;
+    const at = spots[(Math.random() * spots.length) | 0];
+    plantOn(at, v, true);
+    got.push(v);
+  }
+  return got;
+}
+
+/* =====================================================================
+   牌库成长 · 事件 · 存档 · 反馈
+   ===================================================================== */
+let AUTO_MODE = false;   // 自测模式：选卡与事件自动选择
+
+/* ---------------- 添加卡牌 ---------------- */
+function addCardToDeck(def){
+  S.owned.add(def.id);
+  // 插进牌库中段，让它在这一轮循环里就能出现，而不是等下一次洗牌
+  const at = S.deck.length ? 1 + ((Math.random() * Math.max(1, S.deck.length - 1)) | 0) : 0;
+  S.deck.splice(at, 0, def.id);
+}
+
+function draftPool(){
+  return CARDS.filter(c => !S.owned.has(c.id));
+}
+
+/* 选卡池：木本不足时保证这次至少给一棵树 */
+function buildPicks(pool, n){
+  const k = Math.min(n, pool.length);
+  let picks = shuffle(pool.slice()).slice(0, k);
+  if (countGroup('woody') < 2){
+    const trees = pool.filter(c => c.group === 'woody');
+    if (trees.length && !picks.some(c => c.group === 'woody')){
+      const w = trees[(Math.random() * trees.length) | 0];
+      picks = [w].concat(picks.filter(c => c.id !== w.id)).slice(0, k);
+    }
+  }
+  return picks;
+}
+
+function offerCards(n, done){
+  if (ui.picking){ done && done(); return; }
+  const pool = draftPool();
+  if (!pool.length){ done && done(); return; }
+  const picks = buildPicks(pool, n);
+  ui.picking = true;
+  S.drafts++;
+
+  if (AUTO_MODE){
+    addCardToDeck(picks[0]);
+    ui.picking = false;
+    done && done();
+    return;
+  }
+
+  const box = $('#draft');
+  box.classList.remove('hidden');
+  setTimeout(() => box.classList.add('in'), 20);
+  box.innerHTML = `<div class="draft-inner">
+    <div class="draft-title">新的生命<span>有一株植物走进了你的记忆 · 选一张永久加入牌库</span></div>
+    <div class="draft-cards">
+      ${picks.map((c, k) => `
+        <div class="card draft-card g-${c.group}" data-k="${k}">
+          <div class="card-top">
+            <span class="card-cost">${c.cost}</span>
+            ${c.nut ? `<span class="card-nut">✦${c.nut}</span>` : ''}
+          </div>
+          <div class="card-art">${artSVG(c.art, 'draft' + c.id, 'cardimg', CVB)}</div>
+          <div class="card-name">${c.name}</div>
+          <div class="card-latin">${c.latin || ''}</div>
+          <div class="card-desc">${c.desc || ''}</div>
+          <div class="card-kind">${kindLabel(c)}</div>
+        </div>`).join('')}
+    </div>
+    <div class="draft-actions">
+      <button class="btn ghost" id="draftSkip">都不要，换 3 点养分</button>
+    </div>
+  </div>`;
+
+  const finish = () => {
+    box.classList.remove('in');
+    setTimeout(() => box.classList.add('hidden'), 260);
+    ui.picking = false;
+    renderAll();
+    saveGame();
+    setTimeout(() => done && done(), 200);
+  };
+
+  box.querySelectorAll('.draft-card').forEach(el2 => {
+    el2.addEventListener('click', () => {
+      const c = picks[+el2.dataset.k];
+      addCardToDeck(c);
+      log(`<b>${c.name}</b> 加入了你的牌库。`, 'good');
+      toast(`「${c.name}」加入牌库`, 'gain');
+      el2.classList.add('picked');
+      box.querySelectorAll('.draft-card').forEach(x => { if (x !== el2) x.classList.add('dim'); });
+      Sound.place();
+      setTimeout(finish, 380);
     });
+  });
+  box.querySelector('#draftSkip').addEventListener('click', () => {
+    S.nutrient += 3;
+    log('你把这次机会换成了养分。', '');
+    finish();
+  });
 }
 
-function selectCard(index,cardEl){
-    const cards=document.querySelectorAll('.card');
-    cards.forEach(c=>c.classList.remove('selected'));
-    cardEl.classList.add('selected');
-    selectedCardIndex=index;
-    document.getElementById('submit-btn').disabled=false;
-    document.getElementById('hint').style.display="none";
-    soundClick();
-    if(navigator.vibrate) navigator.vibrate(70);
+/* ---------------- 事件 ---------------- */
+function randomCreatureIdx(pred){
+  const all = [];
+  for (let i = 0; i < N; i++){
+    const c = S.tiles[i].c;
+    if (c && (!pred || pred(c.def, i))) all.push(i);
+  }
+  return all.length ? all[(Math.random() * all.length) | 0] : -1;
+}
+function randomEmptyIdx(pred){
+  const all = [];
+  for (let i = 0; i < N; i++){
+    const t = S.tiles[i];
+    if (t.c) continue;
+    if (!pred || pred(t, i)) all.push(i);
+  }
+  return all.length ? all[(Math.random() * all.length) | 0] : -1;
+}
+function placeRandomCreature(def){
+  const at = randomEmptyIdx(t => t.terrain !== T.WATER);
+  if (at < 0) return false;
+  plantOn(at, def);
+  return true;
+}
+function killAt(i){
+  if (i < 0) return;
+  const t = S.tiles[i];
+  t.c = null;
+  S.deaths++;
+  S.nutrient += 2;
+  if (t.terrain !== T.WATER){ t.terrain = T.DEAD; t.decay = 0; }
+  ui.dirty[i] = 'pop';
 }
 
-function submitCard(){
-    if(selectedCardIndex===-1)return;
-    const data=gameData[currentRound];
-    const selectedCard=data.cards[selectedCardIndex];
-    const feedbackEl=document.getElementById('feedback');
-    const submitBtn=document.getElementById('submit-btn');
-    const crisisBox=document.getElementById('crisis-box');
-    const isCorrect=selectedCard.tags.includes(data.crisis.tag);
+const EVENTS = [
+  {
+    id:'rain', name:'久旱逢雨', art:'water',
+    text:'云从北边压过来，雨点砸在龟裂的土上，溅起一层尘。',
+    opts:[
+      { label:'让它下（湿度 +30）', fx:() => { S.water = Math.min(BAL.waterMax, S.water + 30); } },
+      { label:'先蓄起来（抽 2 张牌）', fx:() => drawCards(2) },
+    ],
+  },
+  {
+    id:'loggers', name:'伐木的人', art:'deadwood',
+    text:'山下来了几个人，围着你的树转了一圈。他们出得起价。',
+    opts:[
+      { label:'让他们带走一棵（+10 养分）', fx:() => {
+          const i = randomCreatureIdx(d => d.group === 'woody');
+          if (i < 0){ S.nutrient += 4; return; }
+          killAt(i); S.nutrient += 8;
+        } },
+      { label:'赶他们走', fx:() => { S.water = Math.min(BAL.waterMax, S.water + 5); } },
+    ],
+  },
+  {
+    id:'birds', name:'候鸟过境', art:'bird',
+    text:'一条长长的黑线从天上压下来，几千只翅膀同时扇动。',
+    opts:[
+      { label:'它们落下种子（3 块荒地变草地）', fx:() => {
+          for (let k = 0; k < 3; k++){
+            const i = randomEmptyIdx(t => t.terrain === T.BARREN);
+            if (i < 0) break;
+            S.tiles[i].terrain = T.GRASS; ui.dirty[i] = 'pop';
+          }
+        } },
+      { label:'它们惊动了虫豸（场上生物 +1 生命）', fx:() => eachCrea((i) => heal(i, 1)) },
+    ],
+  },
+  {
+    id:'fire', name:'山火', art:'deadwood',
+    text:'远处一道橙色的线。风把焦味先送了过来。',
+    opts:[
+      { label:'烧过去（2 株被烧毁，地块变沃土）', fx:() => {
+          for (let k = 0; k < 2; k++){
+            const i = randomCreatureIdx();
+            if (i < 0) break;
+            S.tiles[i].c = null; S.tiles[i].terrain = T.LOAM; S.tiles[i].decay = 0;
+            ui.dirty[i] = 'pop';
+          }
+          S.nutrient += 3;
+        } },
+      { label:'带人去扑（花 4 光能）', fx:() => { S.sun = Math.max(0, S.sun - 4); } },
+    ],
+  },
+  {
+    id:'swarm', name:'蜂群', art:'bee',
+    text:'空气忽然变稠了。花开得太多，蜜蜂不知道先去哪一朵。',
+    opts:[
+      { label:'让它们采（每株花 +1 繁荣）', fx:() => {
+          let n = 0;
+          for (let i = 0; i < N; i++){
+            const c = S.tiles[i].c;
+            if (c && tagsOf(c.def).indexOf('花') >= 0){ S.vitality += 1; n++; }
+          }
+          if (!n) S.vitality += 2;
+        } },
+      { label:'收一罐蜜（+3 养分）', fx:() => { S.nutrient += 3; } },
+    ],
+  },
+  {
+    id:'stream', name:'溪流改道', art:'water',
+    text:'一场夜雨之后，水自己选了一条新路。',
+    opts:[
+      { label:'顺着它（1 格变水域）', fx:() => {
+          const i = randomEmptyIdx(t => t.terrain === T.BARREN || t.terrain === T.GRASS);
+          if (i < 0){ S.water = Math.min(BAL.waterMax, S.water + 12); return; }
+          S.tiles[i].terrain = T.WATER; ui.dirty[i] = 'pop';
+        } },
+      { label:'引去别处（湿度 +15）', fx:() => { S.water = Math.min(BAL.waterMax, S.water + 15); } },
+    ],
+  },
+  {
+    id:'frost', name:'晚霜', art:'grass',
+    text:'本该回暖的夜里，草叶上结了一层白。',
+    opts:[
+      { label:'听天由命（生物 -1 生命）', fx:() => {
+          for (let i = 0; i < N; i++) if (S.tiles[i].c) S.tiles[i].c.hp -= 1;
+          for (let i = 0; i < N; i++){
+            const c = S.tiles[i].c;
+            if (c && c.hp <= 0){ S.tiles[i].c = null; S.tiles[i].terrain = T.DEAD; S.tiles[i].decay = 0; S.deaths++; }
+          }
+        } },
+      { label:'彻夜生火（花 3 养分）', fx:() => { S.nutrient = Math.max(0, S.nutrient - 3); } },
+    ],
+  },
+  {
+    id:'traveler', name:'路过的旅人', art:'bird',
+    text:'一个背着布包的人停在你的地头，从怀里掏出什么东西。',
+    opts:[
+      { label:'收下这株苗（随机植物入场）', fx:() => {
+          const pool = CARDS.filter(c => c.kind === 'creature' && c.group !== 'aquatic');
+          if (!placeRandomCreature(pool[(Math.random() * pool.length) | 0])) S.nutrient += 2;
+        } },
+      { label:'换他的干粮（+4 养分）', fx:() => { S.nutrient += 4; } },
+    ],
+  },
+  {
+    id:'ants', name:'蚁群搬家', art:'ant',
+    text:'地表下一阵窸窣，然后是成千上万只脚。',
+    opts:[
+      { label:'让它们翻土（3 格变沃土）', fx:() => {
+          for (let k = 0; k < 3; k++){
+            const i = randomEmptyIdx(t => t.terrain !== T.WATER);
+            if (i < 0) break;
+            S.tiles[i].terrain = T.LOAM; ui.dirty[i] = 'pop';
+          }
+        } },
+      { label:'挖开蚁巢（+5 养分）', fx:() => { S.nutrient += 5; } },
+    ],
+  },
+  {
+    id:'starnight', name:'星夜', art:'firefly',
+    text:'没有云的夜。萤火虫把整片地重新点亮了一遍。',
+    opts:[
+      { label:'坐下来看（立刻 +12 繁荣）', fx:() => { S.vitality += 12; } },
+      { label:'趁夜色干活（抽 3 张牌）', fx:() => drawCards(3) },
+    ],
+  },
+];
 
-    if(isCorrect){
-        soundSuccess();
-        if(navigator.vibrate) navigator.vibrate([100, 50, 150]); 
-        solvedCount++;
-        flashScreen('rgba(39, 174, 96, 0.4)');
-        spawnEmojis(['✨','🐮','666','绝了','稳','强啊'],5);
-        crisisBox.style.transform="scale(1.1) rotate(2deg)";crisisBox.style.borderColor="#27ae60";crisisBox.style.backgroundColor="#e8f8f5";
-        feedbackEl.innerText=`✅ 锁死！这波逻辑满分！`;feedbackEl.className="feedback success";
-        submitBtn.innerText="下一关...";submitBtn.disabled=true;
-        setTimeout(()=>{currentRound++;loadRound();},1800);
-    }else{
-        soundError();
-        if(navigator.vibrate) navigator.vibrate([150, 80, 150]); 
-        flashScreen('rgba(231, 76, 60, 0.5)');
-        quakeScreen();
-        spawnEmojis(['💀','寄','破防','？','别搞','危'],6);
-        crisisBox.classList.add('shake');crisisBox.style.borderColor="#c0392b";crisisBox.style.backgroundColor="#fadbd8";
-        feedbackEl.innerText=`❌ 离大谱！${selectedCard.name}跟这没关系啊！`;feedbackEl.className="feedback error";
-        submitBtn.innerText="硬着头皮继续...";submitBtn.disabled=true;
-        setTimeout(()=>{crisisBox.classList.remove('shake');},600);
-        setTimeout(()=>{currentRound++;loadRound();},2200);
+function showEvent(done){
+  ui.picking = true;
+  const ev = EVENTS[(Math.random() * EVENTS.length) | 0];
+
+  if (AUTO_MODE){
+    try { ev.opts[0].fx(); } catch (e) {}
+    S.events++;
+    ui.picking = false;
+    done && done();
+    return;
+  }
+
+  const box = $('#event');
+  box.classList.remove('hidden');
+  setTimeout(() => box.classList.add('in'), 20);
+  box.innerHTML = `<div class="ev-card">
+    <div class="ev-art">${artSVG(ev.art, 'ev' + ev.id, 'cardimg', CVB)}</div>
+    <div class="ev-name">${ev.name}</div>
+    <div class="ev-text">${ev.text}</div>
+    <div class="ev-opts">
+      ${ev.opts.map((o, k) => `<button class="ev-opt" data-k="${k}"><i>${k === 0 ? 'A' : 'B'}</i>${o.label}</button>`).join('')}
+    </div>
+  </div>`;
+  Sound.visitor();
+
+  box.querySelectorAll('.ev-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = +btn.dataset.k;
+      box.classList.remove('in');
+      setTimeout(() => box.classList.add('hidden'), 240);
+      try { ev.opts[k].fx(); } catch (e) {}
+      S.events++;
+      ui.picking = false;
+      log(`<b>${ev.name}</b> —— ${ev.opts[k].label}`, '');
+      renderAll();
+      saveGame();
+      setTimeout(() => done && done(), 240);
+    });
+  });
+}
+
+/* ---------------- 季间插入流程 ---------------- */
+function runInterludes(arrivals, done){
+  const steps = [];
+  // 每年结束，或新物种迁入 —— 都会得到一次选卡（同季最多一次）
+  const yearEnd = (S.season - 1) % 4 === 0 && S.season > 1;
+  if ((arrivals && arrivals.length) || yearEnd) steps.push(cb => offerCards(3, cb));
+  const year = Math.ceil(S.season / 4);
+  const chance = BAL.eventBase + BAL.eventPerYear * (year - 1);
+  if (Math.random() < chance) steps.push(cb => showEvent(cb));
+
+  if (!steps.length){ done && done(); return; }
+
+  ui.busy = true;
+  let k = 0;
+  (function next(){
+    if (k >= steps.length){
+      ui.busy = false;
+      renderAll();
+      saveGame();
+      done && done();
+      return;
     }
+    steps[k++](next);
+  })();
 }
 
-function endGame(){
-    document.getElementById('screen-game').classList.remove('active');
-    document.getElementById('screen-end').classList.add('active');
-    document.getElementById('final-score').innerText=solvedCount;
-    drawEarth(solvedCount);
-    
-    let descText = "";
-    if(solvedCount===3) descText="生机勃发！你的生态学素养和精神状态一样超前，地球因为有你而绿意盎然。";
-    else if(solvedCount===2) descText="勉强及格。地球虽然还在转，但土地已经开始泛黄干涸，某些物种正悄悄消失。";
-    else if(solvedCount===1) descText="危！地表已经出现大面积黄褐色沟壑，水土流失严重，生态圈岌岌可危。";
-    else descText="寄了。地球已沦为灰败的死星废土。达尔文看了连夜撕了进化论。";
-    document.getElementById('result-desc').innerText = descText;
+/* ---------------- 存档 ---------------- */
+const SAVE_KEY = 'wg_save_v2';
+
+function saveGame(){
+  if (!S || S.over) return;
+  try {
+    const d = {
+      v: 2,
+      season: S.season, sun: S.sun, sunMax: S.sunMax,
+      nutrient: S.nutrient, water: S.water, vitality: S.vitality, lastGain: S.lastGain,
+      tiles: S.tiles.map(t => ({
+        terrain: t.terrain, decay: t.decay,
+        c: t.c ? { id: t.c.def.id, isV: !!t.c.isVisitor, hp: t.c.hp, maxHp: t.c.maxHp, age: t.c.age, growth: t.c.growth || 0 } : null,
+      })),
+      deck: S.deck, hand: S.hand, discard: S.discard,
+      owned: Array.from(S.owned), seen: S.seen,
+      log: S.log.slice(0, 20),
+      planted: S.planted, deaths: S.deaths, drafts: S.drafts, events: S.events,
+      startTiles: S.startTiles,
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(d));
+  } catch (e) {}
 }
 
-function resetGame(){
-    document.getElementById('screen-end').classList.remove('active');
-    document.getElementById('screen-start').classList.add('active');
+function hasSave(){
+  try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
 }
+function clearSave(){
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+}
+
+function loadGame(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { d = null; }
+  if (!d || d.v !== 2) return false;
+  try {
+    S = newState();
+    S.season = d.season; S.sun = d.sun; S.sunMax = d.sunMax;
+    S.nutrient = d.nutrient; S.water = d.water;
+    S.vitality = d.vitality; S.lastGain = d.lastGain || 0;
+    S.tiles = d.tiles.map(t => {
+      let c = null;
+      if (t.c){
+        const def = t.c.isV ? VISITOR_BY_ID[t.c.id] : CARD_BY_ID[t.c.id];
+        if (def){
+          c = {
+            key: 'k' + (++uid), def, isVisitor: !!t.c.isV,
+            hp: t.c.hp, maxHp: t.c.maxHp, age: t.c.age,
+            growth: t.c.growth || 0,
+          };
+        }
+      }
+      return { terrain: t.terrain, decay: t.decay || 0, c };
+    });
+    S.deck = d.deck || []; S.hand = d.hand || []; S.discard = d.discard || [];
+    S.owned = new Set(d.owned || STARTER_DECK);
+    S.seen = d.seen || {};
+    S.log = d.log || [];
+    S.planted = d.planted || 0; S.deaths = d.deaths || 0;
+    S.drafts = d.drafts || 0; S.events = d.events || 0;
+    S.startTiles = d.startTiles || S.tiles.map(t => t.terrain);
+    return true;
+  } catch (e){ return false; }
+}
+
+/* ---------------- 季末浮字 ---------------- */
+function floatGains(list){
+  if (!Array.isArray(list)) return;
+  list.slice(0, 26).forEach(({ i, v, d }) => {
+    const tile = tileEls[i];
+    if (!tile || !v) return;
+    const r = tile.getBoundingClientRect();
+    const s = document.createElement('div');
+    s.className = 'fx-num';
+    s.textContent = '+' + v;
+    s.style.left = Math.round(r.left + r.width / 2) + 'px';
+    s.style.top  = Math.round(r.top + r.height * 0.42) + 'px';
+    s.style.animationDelay = (d || 0) + 'ms';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1300);
+  });
+}
+
+/* ---------------- 棋盘快照（结算对比用） ---------------- */
+function snapshotGrid(tiles, seedPrefix){
+  let cells = '';
+  for (let i = 0; i < N; i++){
+    const t = tiles[i];
+    const art = t.c ? artSVG(t.c.def.art, (seedPrefix || 'snap') + i, 'mg-art') : '';
+    cells += `<div class="mg-cell t-${t.terrain}">${art}</div>`;
+  }
+  return `<div class="mini-grid lg">${cells}</div>`;
+}
+
+/* ---------------- 手机端详情抽屉 ---------------- */
+function openSheet(){
+  const sc = seasonOf(S.season);
+  const items = VISITORS.map(v => {
+    const rows = v.need.map(([dim, k, n]) => {
+      const c = dim === 'terrain' ? countTerrain(k) : countGroup(k);
+      return `${NEED_LABEL[k] || k} ${Math.min(c, n)}/${n}`;
+    }).join(' · ');
+    const here = S.tiles.some(t => t.c && t.c.def.id === v.id);
+    const known = S.seen[v.id] || here || v.need.every(([dim, k, n]) => (dim === 'terrain' ? countTerrain(k) : countGroup(k)) >= n);
+    return `<div class="vrow ${here ? 'here' : ''}">
+      <div class="vhead"><span class="vname">${known ? v.name : '？？？'}</span>
+        ${here ? '<span class="vtag">已到访</span>' : ''}</div>
+      <div class="vneeds">${rows}</div></div>`;
+  }).join('');
+
+  openModal(`<div class="sheet">
+    <button class="x" onclick="window.__close()">×</button>
+    <h2>${sc.name}<span style="font-size:11px;letter-spacing:.1em;color:var(--ink-3);margin-left:10px">第 ${S.season} / ${BAL.maxSeasons} 季</span></h2>
+    <div class="sh-goal">繁荣 <b>${S.vitality}</b> / ${BAL.vitalityGoal}　还剩 ${Math.max(0, BAL.maxSeasons - S.season + 1)} 季</div>
+    <h3>本季规则</h3>
+    <ul class="season-rules">${sc.rules.map(r => `<li>${r}</li>`).join('')}</ul>
+    <h3>迁徙条件</h3>
+    <div class="visit-list open">${items}</div>
+    <h3>纪事</h3>
+    <div class="log open">${S.log.slice(0, 12).map(e =>
+      `<div class="log-row ${e.cls}"><span class="log-s">${seasonOf(e.s).cn}</span><span>${e.msg}</span></div>`).join('')}</div>
+  </div>`);
+}
+
+/* ---------------- 季节结算动画 ---------------- */
+let FAST_END = false;
+let SRES_PIN = false;   // 调试用：让结算卡片停住不消失
+
+function showSeasonResult(res, done){
+  if (FAST_END){ done(); return; }
+  const box = $('#seasonResult');
+  const ev = [];
+  if (res.arrivals.length) ev.push(`<span class="ev good">🕊 ${res.arrivals.map(a => a.name).join('、')} 迁入</span>`);
+  if (res.deaths)  ev.push(`<span class="ev">${res.deaths} 株凋亡</span>`);
+  if (res.births)  ev.push(`<span class="ev">${res.births} 处新生</span>`);
+  if (res.drought) ev.push(`<span class="ev bad">土地干裂</span>`);
+
+  box.innerHTML = `<div class="sres-card s-${res.season.key}">
+    <div class="sres-head">${res.season.name}<i>第 ${Math.ceil(res.index / 4)} 年 · 第 ${res.index} 季</i></div>
+    <div class="sres-main">
+      <div class="sres-big"><b id="sresNum">0</b><span>繁荣</span></div>
+      <div class="sres-side">
+        <span class="${res.nut >= 0 ? 'up' : 'down'}">养分 ${res.nut >= 0 ? '+' : ''}${res.nut}</span>
+        <span class="${res.water >= 0 ? 'up' : 'down'}">湿度 ${res.water >= 0 ? '+' : ''}${res.water}</span>
+      </div>
+    </div>
+    ${ev.length ? `<div class="sres-events">${ev.join('')}</div>` : ''}
+  </div>`;
+
+  box.classList.remove('hidden');
+  requestAnimationFrame(() => box.classList.add('show'));
+
+  if (SRES_PIN){
+    const card = box.querySelector('.sres-card');
+    if (card){ card.style.transition = 'none'; card.style.opacity = '1'; card.style.transform = 'none'; }
+    box.classList.add('show');
+  }
+
+  const num = $('#sresNum');
+  const t0 = performance.now(), dur = 640;
+  (function tick(t){
+    const p = Math.max(0, Math.min(1, (t - t0) / dur));
+    const e = 1 - Math.pow(1 - p, 3);
+    if (num) num.textContent = SRES_PIN ? res.vit : Math.round(res.vit * e);
+    if (p < 1) requestAnimationFrame(tick);
+  })(performance.now());
+
+  let ended = false;
+  const close = () => {
+    if (ended) return;
+    ended = true;
+    box.classList.remove('show');
+    setTimeout(() => box.classList.add('hidden'), 300);
+    setTimeout(done, 240);
+  };
+  box.onclick = close;
+  setTimeout(close, SRES_PIN ? 90000 : 1400);
+}
+
+/* ---------------- 天气粒子 ---------------- */
+function updateWeather(key){
+  const box = $('#weather');
+  if (!box) return;
+  box.className = 'weather w-' + key;
+  const n = key === 'winter' ? 20 : 13;
+  let h = '';
+  for (let i = 0; i < n; i++){
+    h += `<i style="left:${(Math.random() * 100).toFixed(1)}%;--d:${(6 + Math.random() * 8).toFixed(1)}s;--dl:-${(Math.random() * 12).toFixed(1)}s;--s:${(2.5 + Math.random() * 4).toFixed(1)}px"></i>`;
+  }
+  box.innerHTML = h;
+}
+
+/* ---------------- 情境提示 ---------------- */
+function countCreatures(){ let n = 0; for (let i = 0; i < N; i++) if (S.tiles[i].c) n++; return n; }
+
+function contextHint(){
+  if (!S || S.over) return '';
+  const cre = countCreatures();
+  if (cre === 0) return '先种一丛<b>苔藓</b> —— 下一季，那块荒地就会变成草地。';
+  if (countTerrain(T.GRASS) + countTerrain(T.LOAM) === 0)
+    return '现在只有先锋植物活得下去。等它们把土变成草地，别的才种得下。';
+  if (S.water < 22) return '湿度快见底了 —— 用<b>掘塘</b>挖口水塘，或者种些<b>芦苇</b>回水。';
+  const sunHintText = sunHint();
+  if (sunHintText) return sunHintText;
+  if (S.sun > 0 && S.hand.length && S.hand.every(id => !canAfford(CARD_BY_ID[id])))
+    return '这手牌打不出去，不如直接<b>结束本季</b>，等下一手。';
+  if (countGroup('woody') === 0 && S.nutrient >= 1)
+    return '养分够了。种一株<b>灌木</b>吧 —— 木本植物会让光能上限增长。';
+  for (const v of VISITORS){
+    if (S.tiles.some(t => t.c && t.c.def.id === v.id)) continue;
+    const missing = [];
+    for (const [dim, k, n] of v.need){
+      const c = dim === 'terrain' ? countTerrain(k) : countGroup(k);
+      if (c < n) missing.push(`${NEED_LABEL[k] || k} ${c}/${n}`);
+    }
+    if (missing.length === 1) return `只差一点，<b>${v.name}</b> 就会来 —— ${missing[0]}`;
+  }
+  return '';
+}
+
+function renderTip(){
+  const box = $('#tip'), txt = $('#tipText');
+  if (!box || !txt) return;
+  const h = contextHint();
+  if (!h){ box.classList.remove('show'); return; }
+  if (txt.innerHTML !== h){ txt.innerHTML = h; }
+  box.classList.add('show');
+}
+
+/* ---------------- 悬停说明 ---------------- */
+function tileTipHTML(i){
+  const t = S.tiles[i], meta = TERRAIN[t.terrain];
+  let html = `<div class="tt-head">${meta.name}<span>${meta.role}</span></div>`;
+  if (t.c){
+    const c = t.c;
+    const p = creatureVitParts(i);
+    html += `<div class="tt-cr">${c.def.name}<i>${c.def.latin || ''}</i></div>`;
+    html += `<div class="tt-desc">${c.def.desc || ''}</div>`;
+    if (p){
+      const expr = p.parts.map(x => `${x.k} ${x.v >= 0 ? '' : ''}${x.v}`).join(' · ');
+      html += `<div class="tt-math">${expr}${p.mult !== 1 ? ` ×${p.mult}` : ''} = <b>${p.total}</b></div>`;
+    }
+    html += `<div class="tt-row">生命 ${c.hp}/${c.maxHp} · 年龄 ${c.age}${c.def.life ? ' / 约 ' + c.def.life : ''} · 生长 <b>${c.growth || 0}/${BAL.growMax}</b></div>`;
+  } else {
+    html += `<div class="tt-desc">${meta.note}</div>`;
+    html += `<div class="tt-tips">${(meta.tips || []).map(x => `<span>${x}</span>`).join('')}</div>`;
+    const can = CARDS.filter(c => c.kind === 'creature' && c.allow && c.allow.indexOf(t.terrain) >= 0).map(c => c.name);
+    html += `<div class="tt-can"><i>可种</i>${can.length ? can.join('、') : '——'}</div>`;
+  }
+  return html;
+}
+
+function cardTipHTML(card){
+  if (card.id === '__basic'){
+    if (card.which === 'grow'){
+      return `<div class="tt-head">生长<span>基础行动</span></div>
+        <div class="tt-desc">花 ${BAL.growCost} 点养分，让场上任意一株生物<b>永久</b>繁荣 +1。每株最多 ${BAL.growMax} 次。</div>
+        <div class="tt-row">这是养分的主要去处 —— 攒下来的养分，最终都要变成森林的高度。</div>`;
+    }
+    return `<div class="tt-head">翻土<span>基础行动</span></div>
+      <div class="tt-desc">任何季节、任何时候都能做：花 2 点光能，把一块荒地翻成草地。</div>
+      <div class="tt-row">手牌打不出去时的兜底手段。</div>`;
+  }
+  let html = `<div class="tt-head">${card.name}<span>${kindLabel(card)}</span></div>`;
+  if (card.kind === 'creature'){
+    const allow = (card.allow || []).map(k => TERRAIN[k].name).join(' / ');
+    const w = card.waterUse >= 0 ? '耗水 ' + card.waterUse : '补水 ' + (-card.waterUse);
+    html += `<div class="tt-row">可种地形：<b>${allow}</b></div>`;
+    html += `<div class="tt-row">繁荣 +${card.vit} · 生命 ${card.hp} · ${w}${card.nut ? ' · 需要 ✦' + card.nut : ''}</div>`;
+  } else if (card.kind === 'terrain'){
+    html += `<div class="tt-row">需要目标格是空地，且不是同类型地形</div>`;
+  }
+  html += `<div class="tt-desc">${card.desc || ''}</div>`;
+  if (card.fact) html += `<div class="tt-fact">${card.fact}</div>`;
+  return html;
+}
+
+let tipRaf = null;
+function showTip(html, ev){
+  const layer = $('#tipLayer');
+  if (!layer) return;
+  if (layer.dataset.h === html && layer.classList.contains('show')){
+    positionTip(layer, ev);
+    return;
+  }
+  layer.dataset.h = html;
+  layer.innerHTML = `<div class="tipcard">${html}</div>`;
+  layer.classList.add('show');
+  positionTip(layer, ev);
+}
+function positionTip(layer, ev){
+  const card = layer.firstElementChild;
+  if (!card) return;
+  const w = card.offsetWidth, h = card.offsetHeight;
+  let x = ev.clientX + 18, y = ev.clientY + 16;
+  if (x + w > window.innerWidth - 10) x = ev.clientX - w - 18;
+  if (y + h > window.innerHeight - 10) y = window.innerHeight - h - 10;
+  if (y < 8) y = 8;
+  layer.style.transform = `translate(${x}px, ${y}px)`;
+}
+function hideTip(){
+  const layer = $('#tipLayer');
+  if (!layer) return;
+  layer.classList.remove('show');
+  layer.dataset.h = '';
+}
+
+/* ---------------- 卡牌飞行 ---------------- */
+function flyGhost(from, to, artName){
+  if (!from || !to) return;
+  const g = document.createElement('div');
+  g.className = 'flyghost';
+  g.innerHTML = artSVG(artName, 'fly' + Math.random(), 'mg-art');
+  g.style.left = from.left + 'px';
+  g.style.top = from.top + 'px';
+  g.style.width = from.width + 'px';
+  g.style.height = from.height + 'px';
+  document.body.appendChild(g);
+  const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+  const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+  const sc = Math.max(0.28, to.width / from.width);
+  requestAnimationFrame(() => {
+    g.style.transform = `translate(${dx}px, ${dy}px) scale(${sc})`;
+    g.style.opacity = '0.12';
+  });
+  setTimeout(() => g.remove(), 540);
+}
+
+/* ---------------- 地形图例 ---------------- */
+function openLegend(){
+  openModal(`<div class="legend">
+    <button class="x" onclick="window.__close()">×</button>
+    <h2>地形的脾气</h2>
+    <p class="guide-sub">六种土地，决定你能种下什么、又能长出多少繁荣。</p>
+    <div class="lg-list">${terrainLegendHTML()}</div>
+  </div>`);
+}
+
+/* ---------------- 结束 ---------------- */
+function finish(){
+  S.over = true;
+  clearSave();
+  const v = S.vitality;
+  let stars = 0;
+  if (v >= 480) stars = 3; else if (v >= BAL.vitalityGoal) stars = 2; else if (v >= 200) stars = 1;
+  const kinds = new Set();
+  for (let i = 0; i < N; i++) if (S.tiles[i].c) kinds.add(S.tiles[i].c.def.id);
+  const title = stars === 3 ? '一片完整的森林' : stars === 2 ? '土地复苏了' : stars === 1 ? '还不算太糟' : '土地依然沉默';
+
+  let petals = '';
+  for (let i = 0; i < 18; i++){
+    petals += `<i style="left:${(Math.random()*100).toFixed(1)}%;--d:${(5+Math.random()*6).toFixed(1)}s;--dl:-${(Math.random()*6).toFixed(1)}s;--s:${(4+Math.random()*5).toFixed(1)}px"></i>`;
+  }
+  let starHTML = '';
+  for (let i = 0; i < 3; i++){
+    starHTML += `<span class="rstar ${i < stars ? 'on' : ''}" style="animation-delay:${150 + i * 190}ms">${i < stars ? '★' : '☆'}</span>`;
+  }
+
+  openModal(`
+    <div class="result">
+      <div class="result-petals">${petals}</div>
+      <div class="result-stars">${starHTML}</div>
+      <h2>${title}</h2>
+      <div class="result-vit"><b id="resNum">0</b><span>繁荣度</span></div>
+      <div class="result-note">${v >= BAL.vitalityGoal ? '目标 300 达成' : '目标 300 · 还差 ' + (BAL.vitalityGoal - v)}</div>
+
+      <div class="ba">
+        <div class="ba-side">
+          <div class="ba-lab">第 1 季</div>
+          ${snapshotGrid(S.startTiles.map(t => ({ terrain:t, c:null })), 'ba0')}
+          <div class="ba-sub">一片荒地</div>
+        </div>
+        <div class="ba-arrow">→</div>
+        <div class="ba-side">
+          <div class="ba-lab">第 16 季</div>
+          ${snapshotGrid(S.tiles, 'ba1')}
+          <div class="ba-sub">${countCreatures()} 个生命 · ${countTerrain(T.LOAM) + countTerrain(T.MARSH)} 格沃土湿地</div>
+        </div>
+      </div>
+
+      <div class="result-grid">
+        <div><b>${S.planted}</b><span>种下</span></div>
+        <div><b>${kinds.size}</b><span>现存物种</span></div>
+        <div><b>${Object.keys(S.seen).length}</b><span>迁徙来访</span></div>
+        <div><b>${S.drafts || 0}</b><span>学到新物种</span></div>
+        <div><b>${S.events || 0}</b><span>遇见事件</span></div>
+      </div>
+      <p class="result-quote">${stars >= 2
+        ? '生命不需要被制造。它只需要一个机会。'
+        : '再试一次吧 —— 先让土地活过来。'}</p>
+      <div class="result-actions">
+        <button class="btn primary" onclick="window.__restart()">再来一局</button>
+        <button class="btn ghost" style="margin-left:8px" onclick="window.__guide()">翻图鉴</button>
+      </div>
+    </div>`);
+
+  // 数字滚动
+  const num = $('#resNum');
+  const t0 = performance.now(), dur = 1400;
+  (function tick(t){
+    const p = Math.max(0, Math.min(1, (t - t0) / dur));
+    const e = 1 - Math.pow(1 - p, 3);
+    if (num) num.textContent = Math.round(v * e);
+    if (p < 1) requestAnimationFrame(tick);
+  })(performance.now());
+
+  Sound.seasonChime();
+  setTimeout(() => { for (let i = 0; i < stars; i++) setTimeout(() => Sound.place(), i * 200); }, 400);
+}
+
+/* ---------------- 自适应棋盘尺寸 ---------------- */
+function fitBoard(){
+  const col  = document.querySelector('.board-col');
+  const hint = document.querySelector('.board-hint');
+  const tip  = document.querySelector('.tipbar');
+  if (!col || !hint) return;
+  const cs = getComputedStyle(col);
+  const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  const gap  = (parseFloat(cs.rowGap) || 0) * 2;
+  const tipH = tip ? tip.offsetHeight : 0;
+  const availH = col.clientHeight - padY - hint.offsetHeight - tipH - gap - 28;
+  const availW = col.clientWidth  - padX - 28;
+  const size = Math.max(180, Math.min(availH, availW, 560));
+  document.documentElement.style.setProperty('--bs', Math.round(size) + 'px');
+}
+window.addEventListener('resize', () => { if (S) fitBoard(); });
+
+/* ---------------- 渲染 ---------------- */
+let tileEls = [];
+
+const NEED_LABEL = { flower:'花', woody:'木', animal:'兽', grass:'草地', water:'水域', marsh:'湿地', deadwood:'枯木', bird:'鸟', predator:'捕食者', insect:'虫' };
+
+function renderVisits(){
+  const box = $('#visitList');
+  if (!box) return;
+  const items = VISITORS.map(v => {
+    const rows = v.need.map(([dim, k, n]) => ({
+      k, n, cur: dim === 'terrain' ? countTerrain(k) : countGroup(k),
+    }));
+    const present = S.tiles.some(t => t.c && t.c.def.id === v.id);
+    const done = rows.every(r => r.cur >= r.n);
+    const prog = rows.reduce((a, r) => a + Math.min(1, r.cur / r.n), 0) / rows.length;
+    return { v, rows, done, prog, present };
+  });
+  const here = items.filter(i => i.present).slice(0, 3);
+  const near = items.filter(i => !i.present).sort((a, b) => b.prog - a.prog).slice(0, 3);
+
+  const rowHTML = (it, isHere) => {
+    const known = S.seen[it.v.id] || isHere || it.done;
+    const rows = it.v.need.map(([dim, k, n]) => {
+      const cur = dim === 'terrain' ? countTerrain(k) : countGroup(k);
+      const ok = cur >= n;
+      return `<span class="vn ${ok ? 'ok' : ''}">${NEED_LABEL[k] || k} ${Math.min(cur, n)}/${n}</span>`;
+    }).join('');
+    return `<div class="vrow ${isHere ? 'here' : ''} ${it.done ? 'ready' : ''}">
+      <div class="vhead"><span class="vname">${known ? it.v.name : '？？？'}</span>
+        ${isHere ? '<span class="vtag">已到访</span>' : it.done ? '<span class="vtag ready">条件齐备</span>' : ''}</div>
+      <div class="vbar"><i style="width:${Math.round(it.prog * 100)}%"></i></div>
+      <div class="vneeds">${rows}</div>
+    </div>`;
+  };
+
+  box.innerHTML = here.map(i => rowHTML(i, true)).join('') + near.map(i => rowHTML(i, false)).join('');
+  $('#visitCount').textContent = Object.keys(S.seen).length + ' / ' + VISITORS.length;
+}
+
+function renderAll(){
+  if (!S) return;
+  hideTip();
+  fitBoard();
+  requestAnimationFrame(fitBoard);
+  renderTop();
+  renderVisits();
+  renderBoard();
+  renderHand();
+  renderSeason();
+  renderTip();
+}
+
+const ICONS = {
+  sun: `<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.4v1.8M8 12.8v1.8M1.4 8h1.8M12.8 8h1.8M3.3 3.3l1.3 1.3M11.4 11.4l1.3 1.3M12.7 3.3l-1.3 1.3M4.6 11.4l-1.3 1.3"/></svg>`,
+  nut:  `<svg class="ic" viewBox="0 0 16 16"><path d="M8 1.8 9.5 6.5 14.2 8 9.5 9.5 8 14.2 6.5 9.5 1.8 8 6.5 6.5Z"/></svg>`,
+  water:`<svg class="ic" viewBox="0 0 16 16"><path d="M8 2.2C8 2.2 4 6.9 4 9.4a4 4 0 0 0 8 0C12 6.9 8 2.2 8 2.2Z"/></svg>`,
+  leaf: `<svg class="ic" viewBox="0 0 16 16"><path d="M13.2 2.8C7.4 2.8 3.2 6 3.2 10.4c0 1.2.4 2.4.4 2.4C8 13.2 13.2 10 13.2 2.8Z"/><path d="M3.6 12.8C5.4 9.6 8 7.4 11 6.2"/></svg>`,
+};
+
+function renderTop(){
+  $('#gSun').textContent = S.sun;
+  if ($('#gSunMax')) $('#gSunMax').textContent = '/' + S.sunMax;
+  $('#gNut').textContent = S.nutrient;
+  $('#gWater').textContent = S.water;
+  $('#gVit').textContent = S.vitality;
+  if ($('#gVitM')) $('#gVitM').textContent = S.vitality;
+  $('#gWaterFill').style.width = (S.water / BAL.waterMax * 100) + '%';
+  $('#gVitFill').style.width = Math.min(100, S.vitality / BAL.vitalityGoal * 100) + '%';
+  $('#goalLeft').textContent = '还剩 ' + Math.max(0, BAL.maxSeasons - S.season + 1) + ' 季';
+  $('#goalRate').textContent = (S.lastGain > 0 ? '+' + S.lastGain : '—') + ' / 季';
+
+  const sc = seasonOf(S.season);
+  $('#scSeason').textContent = sc.cn;
+  $('#scSeason').className = 'sc-season s-' + sc.key;
+  $('#scYear').textContent = '第 ' + Math.ceil(S.season / 4) + ' 年';
+  $('#scTurn').textContent = Math.min(S.season, BAL.maxSeasons) + ' / ' + BAL.maxSeasons + ' 季';
+  $('#scRing').style.setProperty('--p', ((S.season - 1) % 4) / 4 * 100 + '%');
+
+  document.body.dataset.season = sc.key;
+}
+
+function renderSeason(){
+  const sc = seasonOf(S.season);
+  $('#seasonDesc').textContent = sc.hint;
+  $('#seasonRules').innerHTML = sc.rules.map(r => `<li>${r}</li>`).join('');
+}
+
+let guideCountEl = null;
+function renderGuideCount(){}
+
+function buildBoard(){
+  const board = $('#board');
+  board.innerHTML = '';
+  tileEls = [];
+  for (let i = 0; i < N; i++){
+    const d = el('div', 'tile');
+    d.dataset.i = i;
+    d.innerHTML = `<div class="tile-bg"></div><div class="tile-art"></div><div class="tile-ui"></div>`;
+    d.addEventListener('click', () => onTile(i));
+    if (HAS_HOVER){
+      d.addEventListener('mouseenter', e => { if (S) showTip(tileTipHTML(i), e); });
+      d.addEventListener('mousemove',  e => positionTip($('#tipLayer'), e));
+      d.addEventListener('mouseleave', hideTip);
+    }
+    board.appendChild(d);
+    tileEls.push(d);
+  }
+}
+
+function selectionTiles(){
+  if (!ui.sel) return null;
+  if (ui.sel.type === 'card'){
+    const card = CARD_BY_ID[S.hand[ui.sel.idx]];
+    return card ? new Set(validTiles(card)) : null;
+  }
+  if (ui.sel.type === 'basic'){
+    const s = new Set();
+    for (let i = 0; i < N; i++){
+      if (ui.sel.which === 'grow'){
+        const c = S.tiles[i].c;
+        if (c && (c.growth || 0) < BAL.growMax) s.add(i);
+      }
+      else if (!S.tiles[i].c && S.tiles[i].terrain === T.BARREN) s.add(i);
+    }
+    return s;
+  }
+  return null;
+}
+
+function renderBoard(){
+  const selCard = ui.sel && ui.sel.type === 'card' ? CARD_BY_ID[S.hand[ui.sel.idx]] : null;
+  const validSet = selectionTiles();
+
+  for (let i = 0; i < N; i++){
+    const d = tileEls[i], t = S.tiles[i];
+    d.className = 'tile t-' + t.terrain;
+    if (ui.dirty[i] === 'pop'){ d.classList.add('pop'); }
+    if (validSet && validSet.has(i)) d.classList.add('valid');
+    if (validSet && !validSet.has(i)) d.classList.add('invalid');
+    if (ui.hover === i) d.classList.add('hover');
+
+    const art = d.querySelector('.tile-art');
+    const uiBox = d.querySelector('.tile-ui');
+
+    if (t.c){
+      const c = t.c;
+      const v = creatureVit(i);
+      const key = c.key;
+      if (art.dataset.key !== key){
+        art.dataset.key = key;
+        art.innerHTML = artSVG(c.def.art, key, 'crt g-' + c.def.group);
+        art.classList.remove('in'); void art.offsetWidth; art.classList.add('in');
+      }
+      const pips = '●'.repeat(Math.max(0, c.hp)) + '○'.repeat(Math.max(0, c.maxHp - c.hp));
+      uiBox.innerHTML =
+        `<span class="tv">+${v}</span>`
+        + (c.isVisitor ? `<span class="badge-wild">野</span>` : '')
+        + `<span class="hp">${pips}</span>`;
+      // 说明由自绘 tooltip 负责，避免浏览器原生 title 重复弹出
+      if (d.title) d.removeAttribute('title');
+    } else {
+      if (art.dataset.key !== ''){ art.dataset.key = ''; art.innerHTML = terrainDecor(t, i); }
+      uiBox.innerHTML = '';
+      if (d.title) d.removeAttribute('title');
+    }
+    if (validSet && validSet.has(i) && !t.c) d.classList.add('free');
+    else d.classList.remove('free');
+  }
+  ui.dirty = {};
+}
+
+function terrainDecor(t, i){
+  const sd = 't' + i;
+  if (t.terrain === T.WATER) return artSVG('water', sd, 'terra');
+  if (t.terrain === T.DEAD)  return artSVG('deadwood', sd, 'terra');
+  if (t.terrain === T.BARREN) return artSVG('soil', sd, 'terra');
+  return '';
+}
+
+function renderHand(){
+  const hand = $('#hand');
+  hand.innerHTML = '';
+  S.hand.forEach((id, idx) => {
+    const card = CARD_BY_ID[id];
+    const c = el('div', 'card g-' + card.group);
+    c.dataset.idx = idx;
+    const affordable = canAfford(card);
+    if (!affordable) c.classList.add('broke');
+    if (ui.sel && ui.sel.type === 'card' && ui.sel.idx === idx) c.classList.add('sel');
+    const cost = costOf(card);
+    c.innerHTML = `
+      <div class="card-top">
+        <span class="card-cost ${cost === 0 ? 'free' : ''}">${cost}</span>
+        ${card.nut ? `<span class="card-nut">✦${card.nut}</span>` : ''}
+      </div>
+      <div class="card-art">${artSVG(card.art, card.id, 'cardimg', CVB)}</div>
+      <div class="card-name">${card.name}</div>
+      <div class="card-latin">${card.latin || ''}</div>
+      <div class="card-desc">${card.desc || ''}</div>
+      <div class="card-kind">${kindLabel(card)}</div>`;
+    c.addEventListener('click', e => { e.stopPropagation(); onCard(idx); });
+    if (HAS_HOVER){
+      c.addEventListener('mouseenter', e => showTip(cardTipHTML(card), e));
+      c.addEventListener('mousemove',  e => positionTip($('#tipLayer'), e));
+      c.addEventListener('mouseleave', hideTip);
+    }
+    hand.appendChild(c);
+  });
+
+  const mkBasic = (which, costHTML, art, name, latin, desc, tipData) => {
+    const selNow = ui.sel && ui.sel.type === 'basic' && ui.sel.which === which;
+    const el2 = el('div', 'card basic' + (selNow ? ' sel' : ''));
+    el2.innerHTML = `
+      <div class="card-top">${costHTML}</div>
+      <div class="card-art">${artSVG(art, 'basic_' + which, 'cardimg')}</div>
+      <div class="card-name">${name}</div>
+      <div class="card-latin">${latin}</div>
+      <div class="card-desc">${desc}</div>
+      <div class="card-kind">基础行动</div>`;
+    el2.addEventListener('click', e => { e.stopPropagation(); onBasic(which); });
+    if (HAS_HOVER){
+      el2.addEventListener('mouseenter', e => showTip(cardTipHTML(tipData), e));
+      el2.addEventListener('mousemove',  e => positionTip($('#tipLayer'), e));
+      el2.addEventListener('mouseleave', hideTip);
+    }
+    hand.appendChild(el2);
+  };
+
+  mkBasic('till',
+    '<span class="card-cost">2</span>',
+    'soil', '翻土', 'Fundamentum',
+    '把一块荒地翻成草地。任何季节都能做。',
+    { id:'__basic', which:'till' });
+
+  mkBasic('grow',
+    `<span class="card-cost alt">✦${BAL.growCost}</span>`,
+    'oak', '生长', 'Crescere',
+    `花 ${BAL.growCost} 点养分，让场上一株生物永久繁荣 +1。`,
+    { id:'__basic', which:'grow' });
+
+  $('#deckCount').textContent = '牌库 ' + S.deck.length;
+  $('#discardCount').textContent = '弃牌 ' + S.discard.length;
+
+  const hint = $('#boardHint');
+  if (ui.sel && ui.sel.type === 'card'){
+    const card = CARD_BY_ID[S.hand[ui.sel.idx]];
+    const n = validTiles(card).length;
+    hint.textContent = n ? `选择一块土地放下「${card.name}」 · 有 ${n} 处可选` : '没有合适的位置';
+  } else if (ui.sel && ui.sel.type === 'basic'){
+    hint.textContent = ui.sel.which === 'grow' ? '选择一株生物，让它长大' : '选择一块荒地进行翻土';
+  } else {
+    hint.textContent = '选一张牌，再点亮一块土地。';
+  }
+}
+
+function kindLabel(card){
+  if (card.kind === 'creature') return '生物';
+  if (card.kind === 'terrain')  return '地貌';
+  return '自然';
+}
+
+/* ---------------- 交互 ---------------- */
+function onCard(idx){
+  if (ui.busy || S.over || ui.picking) return;
+  const card = CARD_BY_ID[S.hand[idx]];
+  if (!card) return;
+  if (!canAfford(card)){ toast('光能或养分不够', 'bad'); return; }
+  if (ui.sel && ui.sel.type === 'card' && ui.sel.idx === idx){ ui.sel = null; renderAll(); return; }
+  ui.sel = { type:'card', idx };
+  const vt = validTiles(card);
+  if (card.kind === 'spell'){ playCard(idx, -1); return; }
+  if (!vt.length){ toast('没有可以放置的土地', 'bad'); }
+  renderAll();
+}
+
+function onBasic(which){
+  if (ui.busy || S.over || ui.picking) return;
+  which = which || 'till';
+  if (which === 'grow'){
+    if (S.nutrient < BAL.growCost){ toast(`需要 ${BAL.growCost} 点养分`, 'bad'); return; }
+  } else {
+    if (S.sun < 2){ toast('需要 2 点光能', 'bad'); return; }
+  }
+  const same = ui.sel && ui.sel.type === 'basic' && ui.sel.which === which;
+  ui.sel = same ? null : { type:'basic', which };
+  renderAll();
+}
+
+function onTile(i){
+  if (ui.busy || S.over || ui.picking) return;
+  if (!ui.sel) { return; }
+  if (ui.sel.type === 'card'){
+    const card = CARD_BY_ID[S.hand[ui.sel.idx]];
+    if (!card) { ui.sel = null; return; }
+    if (validTiles(card).indexOf(i) < 0) return;
+    playCard(ui.sel.idx, i);
+  } else if (ui.sel.type === 'basic'){
+    if (ui.sel.which === 'grow'){
+      const t = S.tiles[i];
+      if (!t.c || S.nutrient < BAL.growCost) return;
+      if ((t.c.growth || 0) >= BAL.growMax){ toast('它已经长到极限了', 'bad'); return; }
+      S.nutrient -= BAL.growCost;
+      t.c.growth = (t.c.growth || 0) + 1;
+      ui.dirty[i] = 'pop';
+      ui.sel = null;
+      Sound.place();
+      log(`<b>${t.c.def.name}</b> 又长大了一圈。`, 'good');
+      renderAll();
+      return;
+    }
+    if (S.sun < 2) return;
+    const t = S.tiles[i];
+    if (t.c || t.terrain !== T.BARREN) return;
+    S.sun -= 2;
+    t.terrain = T.GRASS;
+    ui.dirty[i] = 'pop';
+    ui.sel = null;
+    log('翻了一块土。它现在能种东西了。', '');
+    renderAll();
+  }
+}
+
+/* ---------------- 季节转场 ---------------- */function flashSeason(sc){
+  const f = $('#flash');
+  f.className = 'flash show s-' + sc.key;
+  f.innerHTML = `<div class="flash-inner"><div class="flash-cn">${sc.cn}</div><div class="flash-name">${sc.name}</div></div>`;
+  setTimeout(() => f.classList.remove('show'), 900);
+}
+
+/* ---------------- 弹窗 ---------------- */
+function openModal(html){
+  $('#modalBox').innerHTML = html;
+  $('#modal').classList.remove('hidden');
+}
+function closeModal(){ $('#modal').classList.add('hidden'); }
+
+function openGuide(){
+  const known = VISITORS.filter(v => S.seen[v.id]);
+  const unknown = VISITORS.filter(v => !S.seen[v.id]);
+  const cardList = CARDS.map(c => `
+    <div class="gd-card">
+      <div class="gd-art">${artSVG(c.art, 'g' + c.id, 'cardimg', CVB)}</div>
+      <div class="gd-body">
+        <div class="gd-name">${c.name} <i>${c.latin || ''}</i></div>
+        <div class="gd-desc">${c.desc}</div>
+        <div class="gd-fact">${c.fact}</div>
+      </div>
+    </div>`).join('');
+
+  const visitList = VISITORS.map(v => {
+    const k = S.seen[v.id];
+    return `<div class="gd-card ${k ? '' : 'locked'}">
+      <div class="gd-art">${k ? artSVG(v.art, 'g' + v.id, 'cardimg', CVB) : '<div class="qmark">？</div>'}</div>
+      <div class="gd-body">
+        <div class="gd-name">${k ? v.name : '未发现'} ${k ? `<i>${v.latin}</i>` : ''}</div>
+        <div class="gd-desc">${k ? v.desc : '条件：' + v.req}</div>
+        <div class="gd-fact">${k ? v.fact : '创造条件，它自己会来。'}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  openModal(`
+    <div class="guide">
+      <button class="x" onclick="window.__close()">×</button>
+      <h2>图鉴</h2>
+      <p class="guide-sub">已发现迁徙物种 ${known.length} / ${VISITORS.length}</p>
+      <h3>你能种下的</h3>
+      <div class="gd-grid">${cardList}</div>
+      <h3>只能被吸引来的</h3>
+      <div class="gd-grid">${visitList}</div>
+    </div>`);
+}
+window.__close = closeModal;
+window.__restart = function(){ closeModal(); startGame(); };
+window.__guide = openGuide;
+
+function openHowto(){
+  openModal(`
+    <div class="howto">
+      <button class="x" onclick="window.__close()">×</button>
+      <h2>怎么玩</h2>
+      <ol>
+        <li><b>选牌 → 点土地。</b>每张生物牌只能放在特定的地貌上。</li>
+        <li><b>荒地只能种先锋。</b>苔藓、地衣能活在最贫瘠的土里 —— 它们会把荒地变成草地。</li>
+        <li><b>看着它们长大。</b>每季结束，所有生物按自己的方式产出繁荣、养分、水。相邻的物种会互相影响。</li>
+        <li><b>你种不下的生命，会自己来。</b>当条件凑齐（比如 3 株开花的植物），凤蝶就会飞进来。它们是图鉴里真正的奖励。</li>
+        <li><b>16 季之后结算。</b>达到 300 繁荣度为通关，420 为三星。</li>
+      </ol>
+      <p class="howto-tip">提示：河流与湿地会补水，别让湿度见底 —— 干裂的土地会让植物枯萎。</p>
+    </div>`);
+}
+
+/* 保证开局手牌里有先锋与一种改造土地的手段 */
+function ensureOpening(){
+  for (const id of ['moss', 'sow']){
+    if (S.hand.indexOf(id) >= 0) continue;
+    const di = S.deck.indexOf(id);
+    if (di < 0) continue;
+    const at = S.hand.findIndex(h => h !== 'moss' && h !== 'lichen' && h !== 'sow');
+    if (at < 0) continue;
+    const tmp = S.hand[at];
+    S.hand[at] = S.deck[di];
+    S.deck[di] = tmp;
+  }
+}
+
+/* ---------------- 开场讲解 ---------------- */
+let introIdx = 0;
+
+function showIntro(){
+  const box = $('#intro');
+  if (!box || typeof TUTORIAL === 'undefined') return;
+  box.classList.remove('hidden', 'gone');
+  document.body.classList.add('introing');
+  renderIntro(0);
+}
+
+function renderIntro(i){
+  introIdx = i;
+  const s = TUTORIAL[i];
+  const box = $('#intro');
+  box.innerHTML = `
+    <div class="intro-card">
+      <div class="intro-visual">${s.visual()}</div>
+      <h2>${s.title}</h2>
+      <p class="intro-text">${s.text}</p>
+      <p class="intro-sub">${s.sub || ''}</p>
+      <div class="intro-dots">${TUTORIAL.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="intro-actions">
+        <button class="btn ghost" id="introSkip">跳过</button>
+        <button class="btn primary" id="introNext">${i === TUTORIAL.length - 1 ? '开始复苏' : '下一步'}</button>
+      </div>
+    </div>`;
+  box.querySelector('#introNext').onclick = () => {
+    if (i < TUTORIAL.length - 1) renderIntro(i + 1);
+    else closeIntro();
+  };
+  box.querySelector('#introSkip').onclick = closeIntro;
+}
+
+function closeIntro(){
+  const box = $('#intro');
+  if (!box) return;
+  box.classList.add('gone');
+  document.body.classList.remove('introing');
+  setTimeout(() => box.classList.add('hidden'), 420);
+  try { localStorage.setItem('wg_intro', '1'); } catch (e) {}
+  flashSeason(seasonOf(S.season));
+  Sound.seasonChime();
+}
+
+/* ---------------- 启动 ---------------- */
+function bootUI(){
+  $('#title').classList.add('gone');
+  $('#app').classList.remove('hidden');
+  buildBoard();
+}
+
+function startGame(opts){
+  if (typeof opts === 'boolean') opts = { intro: opts };
+  opts = opts || {};
+  clearSave();
+  S = newState();
+  ui.sel = null; ui.busy = false; ui.picking = false; ui.dirty = {};
+  bootUI();
+  drawCards(BAL.handSize);
+  ensureOpening();
+  log('土地苏醒了。它什么也没有。', '');
+  Sound.setSeason('spring');
+  updateWeather('spring');
+  renderAll();
+
+  const seen = (() => { try { return localStorage.getItem('wg_intro') === '1'; } catch (e) { return false; } })();
+  if (opts.intro || (opts.intro == null && !seen)) showIntro();
+  else flashSeason(seasonOf(S.season));
+}
+
+function continueGame(){
+  if (!loadGame()){
+    startGame({ intro:false });
+    return;
+  }
+  ui.sel = null; ui.busy = false; ui.picking = false; ui.dirty = {};
+  bootUI();
+  const sc = seasonOf(S.season);
+  Sound.setSeason(sc.key);
+  updateWeather(sc.key);
+  renderAll();
+  flashSeason(sc);
+  toast('继续上一次的复苏', '');
+}
+
+/* 标题页插画 */
+function titleArt(){
+  const items = [
+    { art:'lichen',   x: 92, y:268, s:1.5 },
+    { art:'moss',     x:150, y:270, s:1.6 },
+    { art:'grass',    x:214, y:272, s:1.9 },
+    { art:'fern',     x:288, y:274, s:1.8 },
+    { art:'flower',   x:352, y:273, s:1.7 },
+    { art:'shrub',    x:420, y:276, s:1.9 },
+    { art:'mushroom', x:472, y:276, s:1.3 },
+    { art:'birch',    x:520, y:278, s:1.9 },
+    { art:'oak',      x:614, y:280, s:2.3 },
+    { art:'reed',     x:704, y:278, s:1.7 },
+    { art:'bird',     x:596, y:132, s:1.15 },
+    { art:'butterfly',x:372, y:150, s:1.05 },
+  ];
+  const groups = items.map(o =>
+    `<g transform="translate(${o.x} ${o.y}) scale(${o.s}) translate(-50 -86)">${artBody(o.art, 'title' + o.x)}</g>`
+  ).join('');
+  return `<svg viewBox="0 0 780 320" class="title-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#cfd8c0"/><stop offset="1" stop-color="#e9e4d3"/>
+      </linearGradient>
+      <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#bcc9ab"/><stop offset="1" stop-color="#dfe0cb"/>
+      </linearGradient>
+      <radialGradient id="sun" cx="50%" cy="50%">
+        <stop offset="0" stop-color="#f0dfae" stop-opacity=".85"/>
+        <stop offset="1" stop-color="#f0dfae" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0"   stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".09" stop-color="#fff" stop-opacity="1"/>
+        <stop offset=".91" stop-color="#fff" stop-opacity="1"/>
+        <stop offset="1"   stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <mask id="hmask"><rect width="780" height="320" fill="url(#fade)"/></mask>
+    </defs>
+    <circle cx="620" cy="96" r="72" fill="url(#sun)"/>
+    <circle cx="620" cy="96" r="17" fill="#e5cf94" opacity=".5"/>
+    <g mask="url(#hmask)">
+      <path d="M0 236 Q150 208 320 228 Q500 250 780 222 L780 320 L0 320 Z" fill="url(#h1)" opacity=".85"/>
+      <path d="M0 258 Q180 238 380 256 Q580 274 780 248 L780 320 L0 320 Z" fill="url(#h2)"/>
+      <path d="M0 276 Q210 264 430 274 Q610 282 780 268" fill="none" stroke="#93a382" stroke-width="1.4" opacity=".5"/>
+    </g>
+    <g class="ink">${groups}</g>
+  </svg>`;
+}
+function artBody(name, seed){
+  const r = rngOf(hashStr(name + '|' + seed));
+  return (ART[name] || ART.grass)(r);
+}
+
+/* ---------------- 绑定 ---------------- */
+function updateSoundBtn(on){
+  const b = $('#btnSound');
+  if (!b) return;
+  b.classList.toggle('off', !on);
+  b.title = on ? '关闭环境音（M）' : '开启环境音（M）';
+}
+
+function initAudio(){
+  try {
+    const pref = localStorage.getItem('wg_sound');
+    Sound.init();
+    Sound.setSeason(seasonOf(S ? S.season : 1).key);
+    const on = Sound.setOn(pref !== '0');
+    updateSoundBtn(on);
+  } catch (e) {}
+}
+
+function bind(){
+  $('#icSun').innerHTML = ICONS.sun;
+  $('#icNut').innerHTML = ICONS.nut;
+  $('#icWater').innerHTML = ICONS.water;
+  if ($('#icLeaf')) $('#icLeaf').innerHTML = ICONS.leaf;
+  updateSoundBtn(false);
+
+  $('#btnEnd').addEventListener('click', endSeason);
+  $('#btnEndM').addEventListener('click', endSeason);
+  $('#btnSheetM').addEventListener('click', openSheet);
+  $('#btnLegendM').addEventListener('click', openLegend);
+  $('#btnGuide').addEventListener('click', openGuide);
+  $('#btnLegend').addEventListener('click', openLegend);
+  $('#btnHowto').addEventListener('click', openHowto);
+  $('#btnRestart').addEventListener('click', () => { if (confirm('重新开始这一局？')) startGame({ intro:false }); });
+
+  $('#btnStart').addEventListener('click', () => {
+    initAudio();
+    startGame({ intro: true });
+  });
+  $('#btnContinue').addEventListener('click', () => {
+    initAudio();
+    continueGame();
+  });
+  $('#btnNewRun').addEventListener('click', () => {
+    initAudio();
+    startGame({ intro: false });
+  });
+  $('#btnHowto2').addEventListener('click', openHowto);
+
+  $('#btnSound').addEventListener('click', () => {
+    if (!Sound.on) Sound.init();
+    updateSoundBtn(Sound.toggle());
+    try { localStorage.setItem('wg_sound', Sound.on ? '1' : '0'); } catch (e) {}
+  });
+
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+  document.addEventListener('keydown', e => {
+    if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+    if (e.key === ' ' && S && !S.over){
+      if ($('#intro') && !$('#intro').classList.contains('hidden')) return;
+      e.preventDefault(); endSeason();
+    }
+    if (e.key === 'Escape'){ ui.sel = null; hideTip(); closeModal(); if (S) renderAll(); }
+    if (e.key === 'm' || e.key === 'M'){
+      if (!Sound.on) Sound.init();
+      updateSoundBtn(Sound.toggle());
+      try { localStorage.setItem('wg_sound', Sound.on ? '1' : '0'); } catch (err) {}
+    }
+    if (/^[1-9]$/.test(e.key) && S && !S.over && !ui.busy && !ui.picking){
+      const i = parseInt(e.key, 10) - 1;
+      if (i < S.hand.length) onCard(i);
+      else if (i === S.hand.length) onBasic('till');
+      else if (i === S.hand.length + 1) onBasic('grow');
+    }
+  });
+}
+
+/* ---------------- 自动对局（仅 #auto 时用于自测） ---------------- */
+function autoPlay(){
+  FAST_END = true;
+  AUTO_MODE = true;
+  const errs = [];
+  let guard = 0;
+  while (!S.over && guard++ < 40){
+    let inner = 0;
+    while (inner++ < 24){
+      let progressed = false;
+      for (let idx = 0; idx < S.hand.length; idx++){
+        const card = CARD_BY_ID[S.hand[idx]];
+        if (!card || !canAfford(card)) continue;
+        const vt = validTiles(card);
+        if (!vt.length) continue;
+        // 简单策略：优先生物，优先沃土/草地
+        let at = vt[0];
+        if (card.kind === 'creature'){
+          const best = vt.find(i => S.tiles[i].terrain === 'loam');
+          if (best != null) at = best;
+        }
+        try { playCard(idx, at); progressed = true; } catch (e){ errs.push(e.message); }
+        break;
+      }
+      if (!progressed) break;
+    }
+    if (S.sun >= 2 && !S.over){
+      for (let i = 0; i < N; i++){
+        if (!S.tiles[i].c && S.tiles[i].terrain === T.BARREN){
+          ui.sel = { type:'basic', which:'till' };
+          onTile(i);
+          break;
+        }
+      }
+    }
+    // 养分出口：给最高产的生物加生长
+    let guard2 = 0;
+    while (S.nutrient >= BAL.growCost * 2 && guard2++ < 4 && !S.over){
+      let best = -1, bestV = -1;
+      for (let i = 0; i < N; i++){
+        if (!S.tiles[i].c) continue;
+        const v = creatureVit(i);
+        if (v > bestV){ bestV = v; best = i; }
+      }
+      if (best < 0) break;
+      ui.sel = { type:'basic', which:'grow' };
+      onTile(best);
+    }
+    if (!S.over) endSeason();
+  }
+  return errs;
+}
+
+/* ---------------- 布局诊断（仅 #debug 时显示） ---------------- */
+function debugOverlay(){
+  const rows = [
+    ['viewport', window.innerHeight + ' × ' + window.innerWidth],
+    ['docClient', document.documentElement.clientWidth + ' × ' + document.documentElement.clientHeight],
+    ['.app',     $('#app').offsetWidth + ' × ' + $('#app').offsetHeight],
+    ['.topbar',  $('.topbar').offsetWidth + ' × ' + $('.topbar').offsetHeight],
+    ['.stage',   $('.stage').offsetWidth + ' × ' + $('.stage').offsetHeight],
+    ['.board',   Math.round($('#board').getBoundingClientRect().width) + ' × ' + Math.round($('#board').getBoundingClientRect().height)],
+    ['.boardcol',$('.board-col').offsetWidth + ' × ' + $('.board-col').offsetHeight],
+    ['grid',     getComputedStyle($('.stage')).gridTemplateColumns],
+    ['.handbar', $('.handbar').offsetHeight],
+  ];
+  const d = el('div', '');
+  d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;background:#111;color:#0f0;font:11px/1.5 monospace;padding:8px 10px;white-space:pre;border-radius:3px';
+  d.textContent = rows.map(r => r[0].padEnd(11) + r[1]).join('\n');
+  document.body.appendChild(d);
+}
+
+function initTitle(){
+  if (hasSave()){
+    $('#btnStart').classList.add('hidden');
+    $('#btnContinue').classList.remove('hidden');
+    $('#btnNewRun').classList.remove('hidden');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  $('#titleArt').innerHTML = titleArt();
+  bind();
+  initTitle();
+  const q = location.search + location.hash;
+  if (q.indexOf('auto') >= 0){
+    startGame({ intro:false });
+    const errs = autoPlay();
+    if (errs.length) console.error('AUTO ERRORS', errs);
+    window.__auto = { errs, seasons: S.season, vit: S.vitality, water: S.water, nut: S.nutrient };
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:8px;top:70px;z-index:99999;background:#111;color:#0f0;font:11px/1.5 monospace;padding:8px;white-space:pre';
+    d.textContent = 'seasons=' + S.season + ' vit=' + S.vitality + ' water=' + S.water + ' nut=' + S.nutrient + '\nerrs=' + errs.length;
+    document.body.appendChild(d);
+    return;
+  }
+  if (q.indexOf('guide') >= 0){ startGame({ intro:false }); setTimeout(openGuide, 150); }
+  else if (q.indexOf('howto') >= 0){ startGame({ intro:false }); setTimeout(openHowto, 150); }
+  else if (q.indexOf('legend') >= 0){ startGame({ intro:false }); setTimeout(openLegend, 150); }
+  else if (q.indexOf('intro') >= 0){ startGame({ intro:true }); }
+  else if (q.indexOf('demo') >= 0){ startGame({ intro:false }); demoBoard(); }
+  else if (q.indexOf('draft') >= 0){ startGame({ intro:false }); demoBoard(); setTimeout(() => offerCards(3, null), 200); }
+  else if (q.indexOf('evt') >= 0){ startGame({ intro:false }); demoBoard(); setTimeout(() => showEvent(null), 200); }
+  else if (q.indexOf('sheet') >= 0){ startGame({ intro:false }); demoBoard(); setTimeout(openSheet, 200); }
+  else if (q.indexOf('play') >= 0){ startGame({ intro:false }); }
+  else if (q.indexOf('sres') >= 0){
+    SRES_PIN = true;
+    startGame({ intro:false });
+    demoBoard();
+    setTimeout(() => endSeason(), 120);
+  }
+  if (q.indexOf('debug') >= 0) setTimeout(debugOverlay, 200);
+});
+
+/* ---------------- 演示用：布置一块成熟的生境 ---------------- */
+function demoBoard(){
+  const put = (i, terrain, defOrId, isV) => {
+    const t = S.tiles[i];
+    t.terrain = terrain;
+    if (defOrId){
+      const d = typeof defOrId === 'string' ? CARD_BY_ID[defOrId] : defOrId;
+      const hp = d.hp != null ? d.hp : 2;
+      t.c = { key:'d' + i, def:d, isVisitor:!!isV, hp, maxHp:hp, age:1 };
+      if (isV) S.seen[d.id] = true;
+    }
+  };
+  put(0, T.GRASS, 'weed');
+  put(1, T.LOAM, 'mushroom');
+  put(2, T.GRASS, 'clover');
+  put(3, T.GRASS, 'wildflower');
+  put(4, T.GRASS);
+  put(5, T.GRASS, 'bee');
+  put(6, T.LOAM, 'oak');
+  put(7, T.GRASS, 'wildflower');
+  put(8, T.GRASS, 'rabbit');
+  put(9, T.MARSH, 'reed');
+  put(10, T.GRASS, 'fern');
+  put(11, T.GRASS, 'birch');
+  put(12, T.GRASS, 'bee');
+  put(13, T.WATER);
+  put(14, T.WATER, 'lily');
+  put(15, T.MARSH, 'reed');
+  put(16, T.GRASS, 'clover');
+  put(17, T.DEAD, 'mushroom');
+  put(18, T.LOAM, 'mycelium');
+  put(19, T.GRASS, 'ant');
+  put(20, T.GRASS, VISITOR_BY_ID['tit'], true);
+  put(21, T.GRASS, 'shrub');
+  put(22, T.WATER);
+  put(23, T.GRASS, 'mouse');
+  put(24, T.GRASS, VISITOR_BY_ID['butterfly'], true);
+  S.vitality = 186;
+  S.season = 9;
+  S.nutrient = 6;
+  S.water = 74;
+  S.sunMax = calcSunMax();
+  S.sun = S.sunMax;
+  S.hand = ['oak','rain','enrich','bee','wind'];
+  ui.dirty = {};
+  renderAll();
+  log('（演示生境）', '');
+}
+
+})();
 </script>
 </body>
 </html>
