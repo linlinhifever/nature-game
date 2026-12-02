@@ -142,8 +142,8 @@ button{ font-family:inherit; }
 }
 .board{
   display:grid;
-  grid-template-columns:repeat(5, 1fr);
-  grid-template-rows:repeat(5, 1fr);
+  grid-template-columns:repeat(var(--bw, 5), 1fr);
+  grid-template-rows:repeat(var(--bh, 5), 1fr);
   gap:6px;
   /* JS 会写入 --bs 依据实际可用空间微调；后面的 min() 是兜底，保证永不溢出 */
   --bsize: min(var(--bs, 420px), 56vh, calc(100vw - 40px));
@@ -702,26 +702,75 @@ button{ font-family:inherit; }
   .stage{ grid-template-columns:minmax(0,1fr); }
   .side-col.right{ display:none; }
 }
-@media (max-width: 720px){
+@media (max-width: 720px), (max-height: 560px){
   .app{ grid-template-rows:auto 1fr auto; }
-  .topbar{ gap:10px; padding:8px 12px; flex-wrap:wrap; }
+
+  /* —— 顶栏压成一行 —— */
+  .topbar{ gap:8px; padding:6px 10px; flex-wrap:nowrap; align-items:center; }
+  .brand{ flex:0 0 auto; }
+  .brand-cn{ white-space:nowrap; }
   .brand-latin{ display:none; }
-  .brand-cn{ font-size:19px; letter-spacing:.12em; }
-  .gauges{ gap:12px; }
+  .brand-cn{ font-size:15px; letter-spacing:.06em; }
+  .season-clock{ flex:0 0 auto; padding:2px 8px; gap:6px; }
+  .sc-season{ font-size:20px; width:22px; }
+  .sc-meta{ font-size:8.5px; line-height:1.25; }
+  .gauges{ gap:8px; margin-left:auto; }
+  .gauge{ gap:3px; font-size:10px; }
+  .g-val{ font-size:13px; min-width:15px; }
   .g-lab{ display:none; }
-  .g-bar{ width:36px; }
-  .season-clock{ padding:2px 10px; }
-  .stage{ padding:8px 10px; gap:8px; }
-  .board-frame{ padding:7px; }
+  .g-bar{ width:24px; }
+  .ic{ width:12px; height:12px; }
+  .btn-sound{ width:28px; height:28px; flex-basis:28px; font-size:12px; }
+
+  .stage{ padding:6px 8px; gap:6px; }
+  .board-frame{ padding:6px; }
   .board{ gap:4px; }
-  .hand{ justify-content:flex-start; min-height:170px; }
-  .card{ width:108px; height:162px; transform-origin:bottom center; }
-  .card-desc{ min-height:34px; font-size:9px; }
-  .card-name{ font-size:12.5px; }
-  .handbar{ padding:6px 10px 8px; }
+
+  /* —— 手牌压扁，把空间还给棋盘 —— */
+  .hand-meta{ display:none; }
+  .hand{
+    justify-content:flex-start; min-height:146px; padding-top:8px; gap:7px;
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),transparent 100%);
+  }
+  .card{ width:100px; height:138px; padding:5px 6px 4px; transform-origin:bottom center; }
+  .card-top{ height:17px; }
+  .card-cost{ width:17px; height:17px; font-size:12px; }
+  .card-art{ margin:2px 0 3px; }
+  .card-name{ font-size:11.5px; letter-spacing:.02em; }
+  .card-latin{ font-size:6.5px; margin-bottom:1px; }
+  .card-desc{ min-height:28px; font-size:8px; line-height:1.35; }
+  .card-kind{ font-size:6.5px; padding-top:2px; }
+  .handbar{ padding:3px 8px calc(5px + env(safe-area-inset-bottom)); }
+
   .gd-grid{ grid-template-columns:1fr; }
-  .toasts{ bottom:196px; }
-  .modal-box{ padding:20px 18px; }
+  .modal-box{ padding:18px 14px; }
+}
+
+/* —— 手机横屏 / 超矮屏：砍掉次要元素 —— */
+@media (max-height: 540px) and (max-width: 960px){
+  .tipbar{ display:none; }
+  .board-hint{ min-height:14px; font-size:10px; }
+  .hand{ min-height:104px; padding-top:5px; }
+  .card{ width:78px; height:99px; }
+  .card-desc{ display:none; }
+  .card-latin{ display:none; }
+  .card-name{ font-size:10px; }
+  .card-kind{ display:none; }
+  .handbar{ padding:2px 8px 4px; }
+  .mobile-actions .btn{ padding:8px; font-size:12px; min-height:40px; }
+  .topbar{ padding:4px 8px; }
+}
+
+/* —— 触屏打磨：去点击高亮、去双击缩放、加大触控区 —— */
+@media (hover: none), (max-width: 900px){
+  .tile, .card, .btn, .btn-sound, .diff-pick button{
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .tile, .card{ user-select:none; -webkit-user-select:none; }
+  .mobile-actions .btn{ min-height:44px; }
+  .btn.sm{ min-height:36px; }
 }
 @media (max-height: 760px) and (min-width: 900px){
   .card{ height:178px; width:122px; }
@@ -820,7 +869,7 @@ button{ font-family:inherit; }
 
 /* 讲解里的示意图形 */
 .mini-grid{
-  display:grid; grid-template-columns:repeat(5, 20px); grid-template-rows:repeat(5, 20px);
+  display:grid; grid-template-columns:repeat(var(--bw, 5), 20px); grid-template-rows:repeat(var(--bh, 5), 20px);
   gap:3px; transform:rotate(-1.2deg);
 }
 .mg-cell{
@@ -1094,7 +1143,7 @@ body[data-season="winter"]{ --season-tint:rgba(140,175,190,.15); }
 .ba-lab{ font-size:9.5px; letter-spacing:.22em; color:var(--ink-3); }
 .ba-sub{ font-size:9.5px; letter-spacing:.06em; color:var(--ink-3); }
 .ba-arrow{ font-family:var(--serif); font-size:18px; color:var(--ink-3); opacity:.6; }
-.mini-grid.lg{ grid-template-columns:repeat(5, 22px); grid-template-rows:repeat(5, 22px); gap:3px; }
+.mini-grid.lg{ gap:3px; width:124px; aspect-ratio:1; }
 
 /* 移动端详情抽屉 */
 .sheet h2{ display:flex; align-items:baseline; }
@@ -1126,7 +1175,7 @@ body[data-season="winter"]{ --season-tint:rgba(140,175,190,.15); }
   .draft-card{ width:104px; height:158px; }
   .draft-card .card-desc{ font-size:9px; min-height:32px; }
   .ba{ gap:10px; }
-  .mini-grid.lg{ grid-template-columns:repeat(5, 16px); grid-template-rows:repeat(5, 16px); }
+  .mini-grid.lg{ width:96px; }
 }
 
 /* ---------------- 无障碍：尊重「减少动态效果」 ---------------- */
@@ -1137,6 +1186,224 @@ body[data-season="winter"]{ --season-tint:rgba(140,175,190,.15); }
     animation-iteration-count:1 !important;
     transition-duration:.01ms !important;
   }
+}
+
+/* ---------------- 难度选择 ---------------- */
+.diff-pick{
+  display:flex; gap:8px; justify-content:center; margin:0 0 26px;
+}
+.diff-pick button{
+  flex:0 0 auto; min-width:104px;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:10px 14px; cursor:pointer;
+  border:1px solid var(--line-2); border-radius:2px;
+  background:rgba(255,255,255,.4);
+  transition:all .16s ease;
+}
+.diff-pick button b{
+  font-family:var(--serif); font-size:14px; letter-spacing:.16em;
+  color:var(--ink-2); font-weight:600;
+}
+.diff-pick button span{ font-size:9.5px; letter-spacing:.06em; color:var(--ink-3); }
+.diff-pick button:hover{ background:#fff; border-color:var(--moss-l); }
+.diff-pick button.on{
+  background:linear-gradient(180deg,#eef3e6,#dde7d0);
+  border-color:var(--moss);
+  box-shadow:inset 0 0 0 1px rgba(74,93,67,.25);
+}
+.diff-pick button.on b{ color:var(--moss); }
+.size-pick{ margin-bottom:24px; }
+.size-pick button b{ font-size:13px; letter-spacing:.08em; }
+@media (max-width: 720px){
+  .diff-pick button{ min-width:0; padding:8px 10px; }
+  .diff-pick button span{ font-size:8.5px; }
+}
+
+/* ================= v0.7 动效增强 ================= */
+
+/* 迁徙入场 */
+.tile.visit-in{ animation:visitIn .95s cubic-bezier(.2,1.2,.4,1); z-index:5; }
+@keyframes visitIn{
+  0%   { transform:scale(.55) rotate(-9deg); filter:brightness(1.7) saturate(1.4);
+         box-shadow:0 0 0 0 rgba(216,185,106,.95); }
+  45%  { transform:scale(1.12) rotate(3deg); filter:brightness(1.15);
+         box-shadow:0 0 0 10px rgba(216,185,106,0); }
+  70%  { transform:scale(.97) rotate(-1deg); }
+  100% { transform:scale(1) rotate(0); filter:none; }
+}
+.tile.visit-in::after{
+  content:""; position:absolute; inset:-6px; border-radius:4px;
+  border:2px solid rgba(216,185,106,.9); pointer-events:none;
+  animation:visitRing .95s ease-out forwards;
+}
+@keyframes visitRing{
+  0%   { opacity:0; transform:scale(.75); }
+  35%  { opacity:1; transform:scale(1); }
+  100% { opacity:0; transform:scale(1.35); }
+}
+
+/* 季节转场：飘落 */
+.flash-deco{
+  position:absolute; inset:0; overflow:hidden; pointer-events:none;
+}
+.flash-deco i{
+  position:absolute; top:-6%; width:var(--s); height:var(--s);
+  border-radius:50%; opacity:0;
+  animation:flashFall var(--d) linear var(--dl) forwards;
+}
+.flash.s-spring .flash-deco i{ background:#dfae9f; border-radius:60% 40% 55% 45%; }
+.flash.s-summer .flash-deco i{ background:#e6cd86; }
+.flash.s-autumn .flash-deco i{ background:#bb8a52; border-radius:65% 35% 60% 40%; }
+.flash.s-winter .flash-deco i{ background:#fff; box-shadow:0 0 6px rgba(255,255,255,.9); }
+@keyframes flashFall{
+  0%   { top:-6%; opacity:0; transform:translateX(0) rotate(0deg); }
+  15%  { opacity:.7; }
+  100% { top:104%; opacity:0; transform:translateX(26px) rotate(240deg); }
+}
+
+/* 季节背景色：加强 */
+body[data-season="spring"]{ --season-tint:rgba(176,206,142,.16); }
+body[data-season="summer"]{ --season-tint:rgba(232,202,116,.19); }
+body[data-season="autumn"]{ --season-tint:rgba(206,140,86,.19); }
+body[data-season="winter"]{ --season-tint:rgba(132,174,192,.22); }
+
+/* 首页两行选择器紧凑一点 */
+.size-pick button{ min-width:96px; }
+
+/* 首页可滚动，避免小窗口溢出 */
+.title{ overflow-y:auto; align-items:flex-start; padding:16px 0 24px; }
+.title-inner{ margin:auto; }
+@media (max-height: 860px){
+  .title-art{ width:min(620px, 86vw); }
+  .title h1{ font-size:clamp(38px, 6vw, 58px); }
+  .title-line{ margin-bottom:18px; }
+  .title-goals{ margin-bottom:20px; }
+  .diff-pick{ margin-bottom:8px; }
+  .size-pick{ margin-bottom:18px; }
+}
+@media (max-height: 720px){
+  .title-art{ display:none; }
+}
+
+/* ================= v0.8 手机端专项 ================= */
+
+/* 菜单里的一排操作按钮 */
+.sh-actions{
+  display:grid; grid-template-columns:repeat(4, 1fr); gap:6px;
+  margin:10px 0 4px;
+}
+.sh-actions .btn{ padding:9px 4px; font-size:11.5px; }
+
+/* 点格子查看地形 */
+.tileinfo{ text-align:left; }
+.tileinfo .modal-tip{
+  width:auto; max-width:none; box-shadow:none; border:0; background:transparent;
+  padding:0;
+}
+.ti-hint{
+  margin-top:14px; text-align:center;
+  font-size:10.5px; letter-spacing:.14em; color:var(--ink-3);
+}
+
+/* 手机上操作栏更醒目、更好按 */
+@media (max-width: 900px){
+  .mobile-actions{ gap:10px; padding:8px 12px calc(10px + env(safe-area-inset-bottom)); }
+  .mobile-actions .btn{ padding:13px 10px; font-size:14px; }
+  .mobile-actions .btn.ghost{ flex:0 0 auto; min-width:92px; }
+  .mobile-actions .btn.primary{ flex:1; }
+
+  /* 格子点击反馈：按下时轻微内缩 */
+  .tile:active{ transform:scale(.96); }
+
+  /* 顶部按钮加大触控区 */
+  .btn-sound{ width:34px; height:34px; flex-basis:34px; }
+  .btn.sm{ padding:9px 2px; }
+}
+
+/* 小屏首页：完整可见、可滚 */
+@media (max-width: 720px){
+  .title-inner{ padding:0 18px; }
+  .title h1{ font-size:44px; letter-spacing:.24em; text-indent:.24em; }
+  .title-line{ font-size:13.5px; line-height:2; }
+  .title-goals b{ font-size:22px; }
+  .diff-pick button{ flex:1 1 0; min-width:0; }
+  .diff-pick{ gap:6px; }
+  .diff-pick button b{ font-size:13px; letter-spacing:.08em; }
+  .diff-pick button span{ font-size:8.5px; }
+}
+
+/* 点格子详情：避免标题与关闭按钮重叠 */
+.tileinfo{ padding-top:6px; }
+.tileinfo .tt-head{ padding-right:26px; }
+.tileinfo .modal-tip .tt-head{ font-size:17px; }
+
+/* ---------------- 局内重新开始（难度/场域） ---------------- */
+.settings h3{
+  font-family:var(--serif); font-size:12px; letter-spacing:.2em; color:var(--ink-3);
+  margin:18px 0 8px; font-weight:400;
+}
+.settings .diff-pick{ margin:0; }
+.settings .diff-pick button{ flex:1 1 0; min-width:0; }
+.set-goal{
+  margin-top:16px; padding:10px 14px; text-align:center;
+  background:rgba(122,148,96,.10); border-left:2px solid var(--moss-l);
+  font-size:12.5px; color:var(--ink-2); letter-spacing:.04em;
+}
+.set-goal b{ font-family:var(--serif); font-size:17px; color:var(--moss); margin:0 2px; }
+
+@media (max-width: 720px){
+  .settings .diff-pick button{ padding:9px 4px; }
+  .settings .diff-pick button b{ font-size:12.5px; }
+  .settings .diff-pick button span{ font-size:8px; }
+}
+
+/* 横屏提示（仅矮屏可见） */
+.rotate-hint{
+  display:none; font-size:10px; letter-spacing:.08em; color:var(--clay);
+  opacity:.8; white-space:nowrap;
+}
+@media (max-height: 540px) and (max-width: 960px){
+  .rotate-hint{ display:block; }
+  .board-hint{ display:none; }
+  .board-frame{ padding:4px; }
+  .stage{ padding:4px 6px; gap:4px; }
+}
+
+/* ============ 手机横屏：棋盘在左，手牌收成右栏 ============ */
+@media (orientation: landscape) and (max-height: 540px){
+  .app{
+    grid-template-columns:1fr 254px;
+    grid-template-rows:auto 1fr auto;
+  }
+  .topbar{ grid-column:1 / -1; grid-row:1; }
+  .stage{ grid-column:1; grid-row:2; padding:4px 8px; }
+  .handbar{
+    grid-column:2; grid-row:2;
+    border-top:0; border-left:1px solid var(--line);
+    padding:6px 6px 6px 8px;
+    display:flex; flex-direction:column; min-height:0; overflow:hidden;
+  }
+  .mobile-actions{ grid-column:1 / -1; grid-row:3; }
+  .rotate-hint{ display:none; }
+  .board-hint{ display:block; }
+
+  .hand{
+    flex:1; min-height:0; padding-top:0;
+    display:flex; flex-wrap:wrap; align-content:flex-start; align-items:flex-start;
+    gap:6px; overflow-y:auto; overflow-x:hidden;
+    mask-image:none; -webkit-mask-image:none;
+  }
+  .card{ width:76px; height:104px; padding:4px 5px 3px; }
+  .card:hover{ transform:none; }
+  .card-desc{ display:none; }
+  .card-latin{ display:none; }
+  .card-name{ font-size:10px; letter-spacing:0; }
+  .card-kind{ font-size:6px; padding-top:1px; }
+  .card-art{ margin:1px 0 2px; }
+  .card-top{ height:15px; }
+  .card-cost{ width:15px; height:15px; font-size:11px; }
+  .hand-meta{ display:none; }
+  .mobile-actions .btn{ padding:8px; font-size:12px; min-height:40px; }
 }
 </style>
 </head>
@@ -1194,7 +1461,7 @@ body[data-season="winter"]{ --season-tint:rgba(140,175,190,.15); }
 
       <div class="panel goal">
         <div class="panel-h">复苏目标</div>
-        <div class="goal-num"><b id="gVit">0</b><span>/ 300</span></div>
+        <div class="goal-num"><b id="gVit">0</b><span id="gGoal">/ 340</span></div>
         <div class="goal-bar"><i id="gVitFill"></i></div>
         <div class="goal-meta"><span id="goalLeft">还剩 16 季</span><span id="goalRate">+0 / 季</span></div>
       </div>
@@ -1206,6 +1473,7 @@ body[data-season="winter"]{ --season-tint:rgba(140,175,190,.15); }
         <div class="board" id="board"></div>
       </div>
       <div class="board-hint" id="boardHint">选一张牌，再点亮一块土地。</div>
+      <div class="rotate-hint">横屏空间有限，竖屏体验更好</div>
       <div class="tipbar" id="tip"><span class="tip-dot"></span><span id="tipText"></span></div>
     </section>
 
@@ -1243,8 +1511,7 @@ body[data-season="winter"]{ --season-tint:rgba(140,175,190,.15); }
 
   <!-- 小屏专用操作栏：侧栏隐藏后，这里是唯一能结束本季的入口 -->
   <div class="mobile-actions">
-    <button class="btn ghost sm" id="btnSheetM">详情</button>
-    <button class="btn ghost sm" id="btnLegendM">地形</button>
+    <button class="btn ghost sm" id="btnSheetM">☰ 菜单</button>
     <button class="btn primary" id="btnEndM">结束本季</button>
   </div>
 
@@ -1258,8 +1525,18 @@ body[data-season="winter"]{ --season-tint:rgba(140,175,190,.15); }
     <p class="title-latin">WILDGROWTH</p>
     <p class="title-line">你不能召唤生命。<br>你只能创造条件，让生命自己来。</p>
     <div class="title-goals">
-      <div><b>16</b><span>季</span></div>
-      <div><b>300</b><span>繁荣度</span></div>
+      <div><b id="tgSeasons">16</b><span>季</span></div>
+      <div><b id="tgGoal">340</b><span>繁荣度</span></div>
+    </div>
+    <div class="diff-pick" id="diffPick">
+      <button data-d="easy"><b>轻松</b><span>20 季 · 从容</span></button>
+      <button data-d="normal" class="on"><b>标准</b><span>16 季 · 均衡</span></button>
+      <button data-d="hard"><b>硬核</b><span>12 季 · 紧迫</span></button>
+    </div>
+    <div class="diff-pick size-pick" id="sizePick">
+      <button data-s="5"><b>5 × 5</b><span>紧凑</span></button>
+      <button data-s="6" class="on"><b>6 × 6</b><span>开阔</span></button>
+      <button data-s="7"><b>7 × 7</b><span>广袤</span></button>
     </div>
     <button class="btn primary big" id="btnStart">开始复苏</button>
     <button class="btn primary big hidden" id="btnContinue">继续上一次</button>
@@ -1311,8 +1588,17 @@ const BAL = {
   visitChance:   0.45,   // 迁入概率
   growCost:      3,      // 「生长」所需养分
   growMax:       4,      // 每株生物最多生长几次
+  harvestCost:   2,      // 「收割」所需光能
+  marshCap:      6,      // 湿地最多几格
   eventBase:     0.30,   // 事件触发概率
   eventPerYear:  0.03,   // 每年递增
+};
+
+/* 难度预设：季数与目标可调 */
+const DIFFICULTY = {
+  easy:   { key:'easy',   name:'轻松', seasons:20, goal:280, star3:380, note:'二十个季节，慢慢来' },
+  normal: { key:'normal', name:'标准', seasons:16, goal:340, star3:460, note:'十六个季节，均衡的节奏' },
+  hard:   { key:'hard',   name:'硬核', seasons:12, goal:400, star3:540, note:'只有十二季，步步要算' },
 };
 
 const T = {
@@ -1880,6 +2166,41 @@ const CARDS = [
     desc:'浮在水面上，给水下的生命挡太阳。',
     fact:'睡莲的叶片能托起比自己重几十倍的雨滴。',
   },
+  {
+    id:'cattail', name:'香蒲', latin:'Typha', art:'reed',
+    kind:'creature', group:'aquatic', cost:2, hp:2, vit:2, nutOut:0, waterUse:-2, life:6,
+    allow:['marsh','water'], tags:['水生','净水'],
+    desc:'湿地的主力。每季回水 2 点，是芦苇的平替。',
+    fact:'香蒲的根能过滤水里的重金属，常被用来做人工湿地。',
+  },
+  {
+    id:'sedge', name:'苔草', latin:'Carex', art:'grass',
+    kind:'creature', group:'aquatic', cost:1, hp:2, vit:2, nutOut:1, waterUse:0, life:5,
+    allow:['marsh','grass'], tags:['湿地','固氮'],
+    desc:'湿地上的先行者。每季 +1 养分，耗水为 0。',
+    fact:'苔草是真正的「湿地草」，能在水漫过根部的地方活下来。',
+  },
+  {
+    id:'iris', name:'鸢尾', latin:'Iris', art:'flower',
+    kind:'creature', group:'flower', cost:2, hp:2, vit:3, nutOut:0, waterUse:1, life:4,
+    allow:['marsh','grass'], tags:['花','湿地'],
+    desc:'开在水陆交界的花。它让湿地重新变成花蜜的来源。',
+    fact:'鸢尾的根状茎在水里不会烂，反而越长越密。',
+  },
+  {
+    id:'duckweed', name:'浮萍', latin:'Lemna', art:'lily',
+    kind:'creature', group:'aquatic', cost:1, hp:1, vit:1, nutOut:0, waterUse:-1, life:3,
+    allow:['water'], tags:['水生','扩散'],
+    desc:'最便宜的水生植物。会自己向相邻水面蔓延。',
+    fact:'浮萍是地球上生长最快的被子植物之一，两天就能翻一倍。',
+  },
+  {
+    id:'lotus', name:'荷花', latin:'Nelumbo', art:'lily',
+    kind:'creature', group:'aquatic', cost:3, nut:1, hp:3, vit:4, nutOut:0, waterUse:-2, life:9,
+    allow:['water'], tags:['水生','花','伞盖'],
+    desc:'水面上最大的一朵。繁荣产出高，还会招来授粉的虫。',
+    fact:'荷花的叶面有微米级蜡质凸起，水珠滚过时顺便把灰尘带走。',
+  },
 
   /* —— 昆虫 —— */
   {
@@ -1930,6 +2251,10 @@ const CARDS = [
     fact:'一个小水塘能养活整片森林的饮水量。',
   },
   {
+    id:'drain', name:'退水', latin:'Recessus', art:'water', kind:'terrain', cost:2, group:'terrain',
+    desc:'让一片湿地或水域退去，重新变回草地。水退下去，还能种别的。',
+    fact:'湿地不是越多越好——沼泽化的土地缺氧，根系会闷死；水塘挖多了，也回不来。',
+  },  {
     id:'snag', name:'枯立木', latin:'Lignum', art:'deadwood', kind:'terrain', cost:1, group:'terrain',
     desc:'把一块土地变成枯木。枯木 2 季后化为沃土。',
     fact:'枯木是森林里最被低估的资产：上百种生物在其中安家。',
@@ -2115,9 +2440,9 @@ const Sound = (function(){
     bus.connect(master);
 
     const conv = ctx.createConvolver();
-    conv.buffer = impulse(3.2, 2.7);
+    conv.buffer = impulse(5.6, 1.9);
     const wet = ctx.createGain();
-    wet.gain.value = 0.5;
+    wet.gain.value = 0.66;
     bus.connect(conv); conv.connect(wet); wet.connect(master);
 
     startPad();
@@ -2138,7 +2463,7 @@ const Sound = (function(){
     lp.connect(padGain);
 
     padOscs = [];
-    const voices = [[0.5, 0, 0.055], [1, 3, 0.038], [1.5, -4, 0.022]];
+    const voices = [[0.5, 0, 0.070], [1, 3, 0.048], [1.25, -5, 0.030], [1.5, -4, 0.028], [2, 7, 0.014]];
     for (const [mult, det, g] of voices){
       const o = ctx.createOscillator();
       o.type = 'sine';
@@ -2227,19 +2552,61 @@ const Sound = (function(){
     }
   }
 
+  /* ---- 钟声：高音、长衰减，像远处的金属风铃 ---- */
+  function bell(note){
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const f = midi(note);
+    [1, 2.76, 5.4].forEach((m, i) => {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = f * m;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.055 / (i + 1), t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0003, t + 3.4);
+      o.connect(g); g.connect(bus);
+      o.start(t); o.stop(t + 3.6);
+    });
+  }
+
+  /* ---- 水滴 ---- */
+  function drop(){
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const hi = rnd(820, 1500);
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(hi, t);
+    o.frequency.exponentialRampToValueAtTime(hi * 0.34, t + 0.13);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.038, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0003, t + 0.42);
+    o.connect(g); g.connect(bus);
+    o.start(t); o.stop(t + 0.45);
+  }
+
   /* ---- 旋律调度 ---- */
   function schedule(){
     clearTimeout(melodyTimer);
+    const gapLo = season === 'winter' ? 3000 : 2000;
+    const gapHi = season === 'winter' ? 6600 : 4600;
     melodyTimer = setTimeout(() => {
       if (!enabled || !ctx) return;
-      if (Math.random() < 0.74){
+      const r = Math.random();
+      if (r < 0.62){
         const oct = Math.random() < 0.32 ? 12 : 0;
         const deg = mode.scale[(Math.random() * mode.scale.length) | 0];
-        pluck(mode.root + deg + oct, ctx.currentTime, rnd(0.045, 0.075));
+        pluck(mode.root + deg + oct, ctx.currentTime, rnd(0.04, 0.07));
+      } else if (r < 0.84){
+        const deg = mode.scale[(Math.random() * mode.scale.length) | 0];
+        bell(mode.root + 24 + deg);
+      } else if (r < 0.88){
+        drop();
       }
-      if ((season === 'spring' || season === 'summer') && Math.random() < 0.24) chirp();
+      if ((season === 'spring' || season === 'summer') && Math.random() < 0.22) chirp();
       schedule();
-    }, rnd(1500, 3600));
+    }, rnd(gapLo, gapHi));
   }
 
   /* ---- 对外接口 ---- */
@@ -2257,7 +2624,7 @@ const Sound = (function(){
     const t = ctx.currentTime;
     master.gain.cancelScheduledValues(t);
     master.gain.setValueAtTime(master.gain.value, t);
-    master.gain.linearRampToValueAtTime(v ? 0.62 : 0, t + (v ? 2.2 : 0.8));
+    master.gain.linearRampToValueAtTime(v ? 0.78 : 0, t + (v ? 2.2 : 0.8));
     if (padGain) padGain.gain.linearRampToValueAtTime(v ? 1 : 0, t + (v ? 4 : 1));
     if (windGain) windGain.gain.linearRampToValueAtTime(v ? 0.06 : 0, t + (v ? 4 : 1));
     if (v){ if (ctx.state === 'suspended') ctx.resume(); schedule(); }
@@ -2395,7 +2762,26 @@ function terrainLegendHTML(){
 (function(){
 'use strict';
 
-const W = BAL.boardW, H = BAL.boardH, N = W * H;
+/* 棋盘尺寸在开局时决定，所以是可变的 */
+let W = BAL.boardW, H = BAL.boardH, N = W * H;
+let NEIGH = [];
+
+function setBoard(w, h){
+  W = w; H = h; N = w * h;
+  NEIGH = [];
+  for (let i = 0; i < N; i++){
+    const r = (i / W) | 0, c = i % W;
+    const a = [];
+    if (r > 0)     a.push(i - W);
+    if (r < H - 1) a.push(i + W);
+    if (c > 0)     a.push(i - 1);
+    if (c < W - 1) a.push(i + 1);
+    NEIGH.push(a);
+  }
+  document.documentElement.style.setProperty('--bw', W);
+  document.documentElement.style.setProperty('--bh', H);
+}
+setBoard(BAL.boardW, BAL.boardH);
 
 const CARD_BY_ID = {};
 CARDS.forEach(c => CARD_BY_ID[c.id] = c);
@@ -2410,18 +2796,7 @@ const CVB = '13 15 74 76';
 
 /* 桌面端（有悬停能力）才启用浮动说明 */
 const HAS_HOVER = !!(window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches);
-
-/* 邻接表 */
-const NEIGH = [];
-for (let i = 0; i < N; i++){
-  const r = (i / W) | 0, c = i % W;
-  const a = [];
-  if (r > 0)     a.push(i - W);
-  if (r < H - 1) a.push(i + W);
-  if (c > 0)     a.push(i - 1);
-  if (c < W - 1) a.push(i + 1);
-  NEIGH.push(a);
-}
+let IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 
 /* ---------------- 工具 ---------------- */
 const $  = s => document.querySelector(s);
@@ -2460,7 +2835,13 @@ function seedTerrain(tiles){
   return tiles;
 }
 
-function newState(){
+function newState(diffKey, size){
+  const diff = DIFFICULTY[diffKey] || DIFFICULTY.normal;
+  const dim = size || BAL.boardW;
+  setBoard(dim, dim);
+  const scale = Math.pow((dim * dim) / 25, 0.5);   // 场域越大目标越高，但次线性（大盘子更难填满）
+  const goal  = Math.round(diff.goal  * scale / 10) * 10;
+  const star3 = Math.round(diff.star3 * scale / 10) * 10;
   const tiles = seedTerrain(Array.from({ length:N }, () => ({ terrain:T.BARREN, c:null, decay:0 })));
   return {
     season: 1,
@@ -2470,6 +2851,11 @@ function newState(){
     water: BAL.waterStart,
     vitality: 0,
     lastGain: 0,
+    diff: diff.key,
+    size: dim,
+    maxSeasons: diff.seasons,
+    goal,
+    star3,
     tiles,
     deck: shuffle(STARTER_DECK.slice()),
     hand: [],
@@ -2561,6 +2947,11 @@ function validTiles(card){
   } else if (card.kind === 'terrain'){
     for (let i = 0; i < N; i++){
       const t = S.tiles[i];
+      // 退水可以作用于有生物的格子：水退下去，生物还留在原地
+      if (card.id === 'drain'){
+        if (t.terrain === T.MARSH || t.terrain === T.WATER) out.push(i);
+        continue;
+      }
       if (t.c) continue;
       let want = null;
       if (card.id === 'sow')    want = T.GRASS;
@@ -2609,7 +3000,9 @@ function playCard(idx, tile){
     plantOn(tile, card);
   } else if (card.kind === 'terrain'){
     const t = S.tiles[tile];
-    t.terrain = card.id === 'sow' ? T.GRASS : card.id === 'enrich' ? T.LOAM : card.id === 'dig' ? T.WATER : T.DEAD;
+    t.terrain = (card.id === 'sow' || card.id === 'drain') ? T.GRASS
+               : card.id === 'enrich' ? T.LOAM
+               : card.id === 'dig' ? T.WATER : T.DEAD;
     t.decay = 0;
     ui.dirty[tile] = 'pop';
     log(`改造了土地：${TERRAIN[t.terrain].name}`, 'good');
@@ -2787,13 +3180,27 @@ function endSeason(){
     if (d.id === 'mushroom' && (t.terrain === T.GRASS || t.terrain === T.BARREN)){ t.terrain = T.LOAM; ui.dirty[i] = 'pop'; }
     if (d.id === 'reed' && t.terrain === T.WATER){ t.terrain = T.MARSH; ui.dirty[i] = 'pop'; }
   }
-  // 水域润湿荒地
+  // 水域润湿荒地；湿地有上限，且会因失去水源而干涸
+  let marshCount = countTerrain(T.MARSH);
   for (let i = 0; i < N; i++){
-    if (S.tiles[i].terrain !== T.BARREN || S.tiles[i].c) continue;
-    const wetNb = NEIGH[i].filter(j => S.tiles[j].terrain === T.WATER || S.tiles[j].terrain === T.MARSH).length;
+    const t = S.tiles[i];
+    const nbWet = NEIGH[i].filter(j => S.tiles[j].terrain === T.WATER || S.tiles[j].terrain === T.MARSH).length;
+
+    // 湿地不再被水源包围 → 慢慢干回草地
+    if (t.terrain === T.MARSH){
+      if (!nbWet && Math.random() < 0.40){
+        t.terrain = T.GRASS; marshCount--; ui.dirty[i] = 'pop';
+      }
+      continue;
+    }
+    if (t.terrain !== T.BARREN || t.c) continue;
     const liveNb = NEIGH[i].filter(j => S.tiles[j].c).length;
-    if (wetNb && Math.random() < 0.35){ S.tiles[i].terrain = T.MARSH; ui.dirty[i] = 'pop'; }
-    else if (liveNb >= 2 && Math.random() < 0.30){ S.tiles[i].terrain = T.GRASS; ui.dirty[i] = 'pop'; }
+    if (nbWet && marshCount < BAL.marshCap && Math.random() < 0.22){
+      t.terrain = T.MARSH; marshCount++; ui.dirty[i] = 'pop';
+    }
+    else if (liveNb >= 2 && Math.random() < 0.30){
+      t.terrain = T.GRASS; ui.dirty[i] = 'pop';
+    }
   }
 
   /* 7 · 扩散与特技 */
@@ -2872,7 +3279,7 @@ function endSeason(){
 
     if (sunUp) setTimeout(() => toast(`树木撑起了天空 —— 光能上限 <b>${newMax}</b>`, 'gain'), 500);
 
-    if (S.season > BAL.maxSeasons){ finish(); return; }
+    if (S.season > S.maxSeasons){ finish(); return; }
 
     // 季间的选卡与事件
     runInterludes(arrivals, null);
@@ -2987,7 +3394,7 @@ function offerCards(n, done){
         </div>`).join('')}
     </div>
     <div class="draft-actions">
-      <button class="btn ghost" id="draftSkip">都不要，换 3 点养分</button>
+      <button class="btn ghost" id="draftSkip">这次先不带走 · 换 3 点养分</button>
     </div>
   </div>`;
 
@@ -3071,7 +3478,7 @@ const EVENTS = [
           if (i < 0){ S.nutrient += 4; return; }
           killAt(i); S.nutrient += 8;
         } },
-      { label:'赶他们走', fx:() => { S.water = Math.min(BAL.waterMax, S.water + 5); } },
+      { label:'婉言谢绝', fx:() => { S.water = Math.min(BAL.waterMax, S.water + 5); } },
     ],
   },
   {
@@ -3092,14 +3499,13 @@ const EVENTS = [
     id:'fire', name:'山火', art:'deadwood',
     text:'远处一道橙色的线。风把焦味先送了过来。',
     opts:[
-      { label:'烧过去（2 株被烧毁，地块变沃土）', fx:() => {
+      { label:'任火过去（2 株凋零，土地回到草地）', fx:() => {
           for (let k = 0; k < 2; k++){
             const i = randomCreatureIdx();
             if (i < 0) break;
-            S.tiles[i].c = null; S.tiles[i].terrain = T.LOAM; S.tiles[i].decay = 0;
+            S.tiles[i].c = null; S.tiles[i].terrain = T.GRASS; S.tiles[i].decay = 0;
             ui.dirty[i] = 'pop';
           }
-          S.nutrient += 3;
         } },
       { label:'带人去扑（花 4 光能）', fx:() => { S.sun = Math.max(0, S.sun - 4); } },
     ],
@@ -3135,7 +3541,7 @@ const EVENTS = [
     id:'frost', name:'晚霜', art:'grass',
     text:'本该回暖的夜里，草叶上结了一层白。',
     opts:[
-      { label:'听天由命（生物 -1 生命）', fx:() => {
+      { label:'由它去吧（生物 -1 生命）', fx:() => {
           for (let i = 0; i < N; i++) if (S.tiles[i].c) S.tiles[i].c.hp -= 1;
           for (let i = 0; i < N; i++){
             const c = S.tiles[i].c;
@@ -3167,7 +3573,7 @@ const EVENTS = [
             S.tiles[i].terrain = T.LOAM; ui.dirty[i] = 'pop';
           }
         } },
-      { label:'挖开蚁巢（+5 养分）', fx:() => { S.nutrient += 5; } },
+      { label:'收集蚁丘的碎屑（+5 养分）', fx:() => { S.nutrient += 5; } },
     ],
   },
   {
@@ -3235,15 +3641,12 @@ function runInterludes(arrivals, done){
 
   ui.busy = true;
   let k = 0;
+  const unlock = () => { ui.busy = false; ui.picking = false; renderAll(); saveGame(); done && done(); };
   (function next(){
-    if (k >= steps.length){
-      ui.busy = false;
-      renderAll();
-      saveGame();
-      done && done();
-      return;
-    }
-    steps[k++](next);
+    if (k >= steps.length){ unlock(); return; }
+    const step = steps[k++];
+    try { step(next); }
+    catch (e){ console.error('interlude failed', e); unlock(); }
   })();
 }
 
@@ -3255,6 +3658,7 @@ function saveGame(){
   try {
     const d = {
       v: 2,
+      diff: S.diff, size: S.size, maxSeasons: S.maxSeasons, goal: S.goal, star3: S.star3,
       season: S.season, sun: S.sun, sunMax: S.sunMax,
       nutrient: S.nutrient, water: S.water, vitality: S.vitality, lastGain: S.lastGain,
       tiles: S.tiles.map(t => ({
@@ -3283,7 +3687,11 @@ function loadGame(){
   try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { d = null; }
   if (!d || d.v !== 2) return false;
   try {
-    S = newState();
+    S = newState(d.diff, d.size);
+    S.diff = d.diff || S.diff;
+    if (d.maxSeasons) S.maxSeasons = d.maxSeasons;
+    if (d.goal) S.goal = d.goal;
+    if (d.star3) S.star3 = d.star3;
     S.season = d.season; S.sun = d.sun; S.sunMax = d.sunMax;
     S.nutrient = d.nutrient; S.water = d.water;
     S.vitality = d.vitality; S.lastGain = d.lastGain || 0;
@@ -3338,7 +3746,7 @@ function snapshotGrid(tiles, seedPrefix){
     const art = t.c ? artSVG(t.c.def.art, (seedPrefix || 'snap') + i, 'mg-art') : '';
     cells += `<div class="mg-cell t-${t.terrain}">${art}</div>`;
   }
-  return `<div class="mini-grid lg">${cells}</div>`;
+  return `<div class="mini-grid lg" style="grid-template-columns:repeat(${W}, 1fr);grid-template-rows:repeat(${H}, 1fr)">${cells}</div>`;
 }
 
 /* ---------------- 手机端详情抽屉 ---------------- */
@@ -3359,8 +3767,16 @@ function openSheet(){
 
   openModal(`<div class="sheet">
     <button class="x" onclick="window.__close()">×</button>
-    <h2>${sc.name}<span style="font-size:11px;letter-spacing:.1em;color:var(--ink-3);margin-left:10px">第 ${S.season} / ${BAL.maxSeasons} 季</span></h2>
-    <div class="sh-goal">繁荣 <b>${S.vitality}</b> / ${BAL.vitalityGoal}　还剩 ${Math.max(0, BAL.maxSeasons - S.season + 1)} 季</div>
+    <h2>${sc.name}<span style="font-size:11px;letter-spacing:.1em;color:var(--ink-3);margin-left:10px">第 ${S.season} / ${S.maxSeasons} 季</span></h2>
+    <div class="sh-goal">繁荣 <b>${S.vitality}</b> / ${S.goal}　还剩 ${Math.max(0, S.maxSeasons - S.season + 1)} 季</div>
+
+    <div class="sh-actions">
+      <button class="btn ghost sm" onclick="window.__guide()">图鉴</button>
+      <button class="btn ghost sm" onclick="window.__legendBtn()">地形</button>
+      <button class="btn ghost sm" onclick="window.__howtoBtn()">玩法</button>
+      <button class="btn ghost sm" onclick="window.__openSettings()">重来</button>
+    </div>
+
     <h3>本季规则</h3>
     <ul class="season-rules">${sc.rules.map(r => `<li>${r}</li>`).join('')}</ul>
     <h3>迁徙条件</h3>
@@ -3369,6 +3785,57 @@ function openSheet(){
     <div class="log open">${S.log.slice(0, 12).map(e =>
       `<div class="log-row ${e.cls}"><span class="log-s">${seasonOf(e.s).cn}</span><span>${e.msg}</span></div>`).join('')}</div>
   </div>`);
+}
+
+/* 点格子查看地形 / 生物详情（触屏没有悬停，靠点击） */
+function showTileInfo(i){
+  if (!S || S.over) return;
+  hideTip();
+  openModal(`<div class="tileinfo">
+    <button class="x" onclick="window.__close()">×</button>
+    <div class="tipcard modal-tip">${tileTipHTML(i)}</div>
+    <div class="ti-hint">轻点右上角 × 关闭</div>
+  </div>`);
+}
+
+/* 局内重新选择难度与场域 */
+function openSettings(){
+  const sync = () => {
+    const dbox = $('#setDiff'), sbox = $('#setSize');
+    if (dbox) dbox.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.d === diffChoice));
+    if (sbox) sbox.querySelectorAll('button').forEach(x => x.classList.toggle('on', Number(x.dataset.s) === sizeChoice));
+    const g = goalPreview();
+    const el2 = $('#setGoal');
+    if (el2) el2.innerHTML = `将进行 <b>${g.seasons}</b> 个季节 · 目标繁荣度 <b>${g.goal}</b>`;
+  };
+  openModal(`<div class="settings">
+    <button class="x" onclick="window.__close()">×</button>
+    <h2>重新开始</h2>
+    <p class="guide-sub">换一种节奏，或换一片更大的土地。当前这一局会被放弃。</p>
+
+    <h3>节奏</h3>
+    <div class="diff-pick" id="setDiff">
+      <button data-d="easy"><b>轻松</b><span>20 季 · 从容</span></button>
+      <button data-d="normal"><b>标准</b><span>16 季 · 均衡</span></button>
+      <button data-d="hard"><b>硬核</b><span>12 季 · 紧迫</span></button>
+    </div>
+
+    <h3>场域</h3>
+    <div class="diff-pick" id="setSize">
+      <button data-s="5"><b>5 × 5</b><span>紧凑</span></button>
+      <button data-s="6"><b>6 × 6</b><span>开阔</span></button>
+      <button data-s="7"><b>7 × 7</b><span>广袤</span></button>
+    </div>
+
+    <div class="set-goal" id="setGoal"></div>
+    <button class="btn primary" id="setGo" style="width:100%;margin-top:14px">以新设置重新开始</button>
+  </div>`);
+
+  const dbox = $('#setDiff'), sbox = $('#setSize');
+  if (dbox) dbox.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { diffChoice = b.dataset.d; sync(); }));
+  if (sbox) sbox.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { sizeChoice = Number(b.dataset.s); sync(); }));
+  sync();
+  $('#setGo').addEventListener('click', () => { closeModal(); startGame({ intro:false }); });
 }
 
 /* ---------------- 季节结算动画 ---------------- */
@@ -3452,7 +3919,7 @@ function contextHint(){
   const sunHintText = sunHint();
   if (sunHintText) return sunHintText;
   if (S.sun > 0 && S.hand.length && S.hand.every(id => !canAfford(CARD_BY_ID[id])))
-    return '这手牌打不出去，不如直接<b>结束本季</b>，等下一手。';
+    return '这手牌暂时都落不下地，不如让这一季静静过去。';
   if (countGroup('woody') === 0 && S.nutrient >= 1)
     return '养分够了。种一株<b>灌木</b>吧 —— 木本植物会让光能上限增长。';
   for (const v of VISITORS){
@@ -3489,7 +3956,9 @@ function tileTipHTML(i){
       const expr = p.parts.map(x => `${x.k} ${x.v >= 0 ? '' : ''}${x.v}`).join(' · ');
       html += `<div class="tt-math">${expr}${p.mult !== 1 ? ` ×${p.mult}` : ''} = <b>${p.total}</b></div>`;
     }
-    html += `<div class="tt-row">生命 ${c.hp}/${c.maxHp} · 年龄 ${c.age}${c.def.life ? ' / 约 ' + c.def.life : ''} · 生长 <b>${c.growth || 0}/${BAL.growMax}</b></div>`;
+    const aged = c.def.life && c.age > c.def.life;
+    html += `<div class="tt-row">生命 <b>${c.hp}</b>/${c.maxHp} · 年龄 ${c.age} 季${c.def.life ? `（壮年期约 ${c.def.life} 季）` : ""}</div>`;
+    html += `<div class="tt-row">生长 <b>${c.growth || 0}/${BAL.growMax}</b> · ${aged ? "<b style=\"color:var(--clay)\">已过壮年，每季 20% 枯萎</b>" : "正值壮年"} · 干旱会让植物掉血</div>`;
   } else {
     html += `<div class="tt-desc">${meta.note}</div>`;
     html += `<div class="tt-tips">${(meta.tips || []).map(x => `<span>${x}</span>`).join('')}</div>`;
@@ -3506,7 +3975,12 @@ function cardTipHTML(card){
         <div class="tt-desc">花 ${BAL.growCost} 点养分，让场上任意一株生物<b>永久</b>繁荣 +1。每株最多 ${BAL.growMax} 次。</div>
         <div class="tt-row">这是养分的主要去处 —— 攒下来的养分，最终都要变成森林的高度。</div>`;
     }
-    return `<div class="tt-head">翻土<span>基础行动</span></div>
+    if (card.which === 'harvest'){
+      return `<div class="tt-head">归根<span>基础行动</span></div>
+        <div class="tt-desc">花 ${BAL.harvestCost} 点光能，移除场上任意一株生物。它的地块变成<b>沃土</b>，并返还 1 点养分。</div>
+        <div class="tt-row">场上卡满、或某株生物不再有用时，用它腾出位置。</div>`;
+    }
+    return `<div class="tt-head">松土<span>基础行动</span></div>
       <div class="tt-desc">任何季节、任何时候都能做：花 2 点光能，把一块荒地翻成草地。</div>
       <div class="tt-row">手牌打不出去时的兜底手段。</div>`;
   }
@@ -3517,7 +3991,8 @@ function cardTipHTML(card){
     html += `<div class="tt-row">可种地形：<b>${allow}</b></div>`;
     html += `<div class="tt-row">繁荣 +${card.vit} · 生命 ${card.hp} · ${w}${card.nut ? ' · 需要 ✦' + card.nut : ''}</div>`;
   } else if (card.kind === 'terrain'){
-    html += `<div class="tt-row">需要目标格是空地，且不是同类型地形</div>`;
+    if (card.id === 'drain') html += `<div class="tt-row">目标必须是<b>水域或湿地</b>（格子上有生物也可以）</div>`;
+    else html += `<div class="tt-row">需要目标格是空地，且不是同类型地形</div>`;
   }
   html += `<div class="tt-desc">${card.desc || ''}</div>`;
   if (card.fact) html += `<div class="tt-fact">${card.fact}</div>`;
@@ -3591,10 +4066,10 @@ function finish(){
   clearSave();
   const v = S.vitality;
   let stars = 0;
-  if (v >= 480) stars = 3; else if (v >= BAL.vitalityGoal) stars = 2; else if (v >= 200) stars = 1;
+  if (v >= S.star3) stars = 3; else if (v >= S.goal) stars = 2; else if (v >= Math.round(S.goal * 0.66)) stars = 1;
   const kinds = new Set();
   for (let i = 0; i < N; i++) if (S.tiles[i].c) kinds.add(S.tiles[i].c.def.id);
-  const title = stars === 3 ? '一片完整的森林' : stars === 2 ? '土地复苏了' : stars === 1 ? '还不算太糟' : '土地依然沉默';
+  const title = stars === 3 ? '一片完整的森林' : stars === 2 ? '土地复苏了' : stars === 1 ? '土地开始呼吸了' : '它还在沉睡';
 
   let petals = '';
   for (let i = 0; i < 18; i++){
@@ -3611,7 +4086,7 @@ function finish(){
       <div class="result-stars">${starHTML}</div>
       <h2>${title}</h2>
       <div class="result-vit"><b id="resNum">0</b><span>繁荣度</span></div>
-      <div class="result-note">${v >= BAL.vitalityGoal ? '目标 300 达成' : '目标 300 · 还差 ' + (BAL.vitalityGoal - v)}</div>
+      <div class="result-note">${v >= S.goal ? '目标 ' + S.goal + ' 达成' : '目标 ' + S.goal + ' · 还差 ' + (S.goal - v)}</div>
 
       <div class="ba">
         <div class="ba-side">
@@ -3670,7 +4145,7 @@ function fitBoard(){
   const tipH = tip ? tip.offsetHeight : 0;
   const availH = col.clientHeight - padY - hint.offsetHeight - tipH - gap - 28;
   const availW = col.clientWidth  - padX - 28;
-  const size = Math.max(180, Math.min(availH, availW, 560));
+  const size = Math.max(80, Math.min(availH, availW, W * 96));
   document.documentElement.style.setProperty('--bs', Math.round(size) + 'px');
 }
 window.addEventListener('resize', () => { if (S) fitBoard(); });
@@ -3741,16 +4216,17 @@ function renderTop(){
   $('#gWater').textContent = S.water;
   $('#gVit').textContent = S.vitality;
   if ($('#gVitM')) $('#gVitM').textContent = S.vitality;
+  if ($('#gGoal')) $('#gGoal').textContent = '/ ' + S.goal;
   $('#gWaterFill').style.width = (S.water / BAL.waterMax * 100) + '%';
-  $('#gVitFill').style.width = Math.min(100, S.vitality / BAL.vitalityGoal * 100) + '%';
-  $('#goalLeft').textContent = '还剩 ' + Math.max(0, BAL.maxSeasons - S.season + 1) + ' 季';
+  $('#gVitFill').style.width = Math.min(100, S.vitality / S.goal * 100) + '%';
+  $('#goalLeft').textContent = '还剩 ' + Math.max(0, S.maxSeasons - S.season + 1) + ' 季';
   $('#goalRate').textContent = (S.lastGain > 0 ? '+' + S.lastGain : '—') + ' / 季';
 
   const sc = seasonOf(S.season);
   $('#scSeason').textContent = sc.cn;
   $('#scSeason').className = 'sc-season s-' + sc.key;
   $('#scYear').textContent = '第 ' + Math.ceil(S.season / 4) + ' 年';
-  $('#scTurn').textContent = Math.min(S.season, BAL.maxSeasons) + ' / ' + BAL.maxSeasons + ' 季';
+  $('#scTurn').textContent = Math.min(S.season, S.maxSeasons) + ' / ' + S.maxSeasons + ' 季';
   $('#scRing').style.setProperty('--p', ((S.season - 1) % 4) / 4 * 100 + '%');
 
   document.body.dataset.season = sc.key;
@@ -3797,6 +4273,9 @@ function selectionTiles(){
         const c = S.tiles[i].c;
         if (c && (c.growth || 0) < BAL.growMax) s.add(i);
       }
+      else if (ui.sel.which === 'harvest'){
+        if (S.tiles[i].c) s.add(i);
+      }
       else if (!S.tiles[i].c && S.tiles[i].terrain === T.BARREN) s.add(i);
     }
     return s;
@@ -3812,6 +4291,7 @@ function renderBoard(){
     const d = tileEls[i], t = S.tiles[i];
     d.className = 'tile t-' + t.terrain;
     if (ui.dirty[i] === 'pop'){ d.classList.add('pop'); }
+    else if (ui.dirty[i] === 'visit'){ d.classList.add('visit-in'); }
     if (validSet && validSet.has(i)) d.classList.add('valid');
     if (validSet && !validSet.has(i)) d.classList.add('invalid');
     if (ui.hover === i) d.classList.add('hover');
@@ -3905,7 +4385,7 @@ function renderHand(){
 
   mkBasic('till',
     '<span class="card-cost">2</span>',
-    'soil', '翻土', 'Fundamentum',
+    'soil', '松土', 'Fundamentum',
     '把一块荒地翻成草地。任何季节都能做。',
     { id:'__basic', which:'till' });
 
@@ -3914,6 +4394,12 @@ function renderHand(){
     'oak', '生长', 'Crescere',
     `花 ${BAL.growCost} 点养分，让场上一株生物永久繁荣 +1。`,
     { id:'__basic', which:'grow' });
+
+  mkBasic('harvest',
+    `<span class="card-cost">${BAL.harvestCost}</span>`,
+    'deadwood', '归根', 'Messis',
+    '移除场上一株生物，地块变成沃土，并返还 1 点养分。',
+    { id:'__basic', which:'harvest' });
 
   $('#deckCount').textContent = '牌库 ' + S.deck.length;
   $('#discardCount').textContent = '弃牌 ' + S.discard.length;
@@ -3924,7 +4410,9 @@ function renderHand(){
     const n = validTiles(card).length;
     hint.textContent = n ? `选择一块土地放下「${card.name}」 · 有 ${n} 处可选` : '没有合适的位置';
   } else if (ui.sel && ui.sel.type === 'basic'){
-    hint.textContent = ui.sel.which === 'grow' ? '选择一株生物，让它长大' : '选择一块荒地进行翻土';
+    hint.textContent = ui.sel.which === 'grow' ? '选择一株生物，让它长大'
+      : ui.sel.which === 'harvest' ? '选择一株生命，让它归于泥土'
+      : '选择一块荒地松一松土';
   } else {
     hint.textContent = '选一张牌，再点亮一块土地。';
   }
@@ -3955,6 +4443,9 @@ function onBasic(which){
   which = which || 'till';
   if (which === 'grow'){
     if (S.nutrient < BAL.growCost){ toast(`需要 ${BAL.growCost} 点养分`, 'bad'); return; }
+  } else if (which === 'harvest'){
+    if (S.sun < BAL.harvestCost){ toast(`需要 ${BAL.harvestCost} 点光能`, 'bad'); return; }
+    if (!S.tiles.some(t => t.c)){ toast('场上还没有可以归于泥土的生命', 'bad'); return; }
   } else {
     if (S.sun < 2){ toast('需要 2 点光能', 'bad'); return; }
   }
@@ -3965,17 +4456,37 @@ function onBasic(which){
 
 function onTile(i){
   if (ui.busy || S.over || ui.picking) return;
-  if (!ui.sel) { return; }
+  if (!ui.sel){
+    // 没有选中卡牌时：触屏点格子查看地形/生物详情
+    if (IS_TOUCH) showTileInfo(i);
+    return;
+  }
   if (ui.sel.type === 'card'){
     const card = CARD_BY_ID[S.hand[ui.sel.idx]];
     if (!card) { ui.sel = null; return; }
     if (validTiles(card).indexOf(i) < 0) return;
     playCard(ui.sel.idx, i);
   } else if (ui.sel.type === 'basic'){
+    if (ui.sel.which === 'harvest'){
+      const t = S.tiles[i];
+      if (!t.c || S.sun < BAL.harvestCost) return;
+      S.sun -= BAL.harvestCost;
+      S.nutrient += 1;
+      const nm = t.c.def.name;
+      t.c = null;
+      if (t.terrain !== T.WATER) t.terrain = T.LOAM;
+      t.decay = 0;
+      ui.dirty[i] = 'pop';
+      ui.sel = null;
+      Sound.place();
+      log(`让 <b>${nm}</b> 归于泥土，那片土更肥了。`, 'good');
+      renderAll();
+      return;
+    }
     if (ui.sel.which === 'grow'){
       const t = S.tiles[i];
       if (!t.c || S.nutrient < BAL.growCost) return;
-      if ((t.c.growth || 0) >= BAL.growMax){ toast('它已经长到极限了', 'bad'); return; }
+      if ((t.c.growth || 0) >= BAL.growMax){ toast('它已经长到极致了', 'bad'); return; }
       S.nutrient -= BAL.growCost;
       t.c.growth = (t.c.growth || 0) + 1;
       ui.dirty[i] = 'pop';
@@ -4000,7 +4511,11 @@ function onTile(i){
 /* ---------------- 季节转场 ---------------- */function flashSeason(sc){
   const f = $('#flash');
   f.className = 'flash show s-' + sc.key;
-  f.innerHTML = `<div class="flash-inner"><div class="flash-cn">${sc.cn}</div><div class="flash-name">${sc.name}</div></div>`;
+  let deco = '';
+  for (let i = 0; i < 16; i++){
+    deco += `<i style="left:${(Math.random() * 100).toFixed(1)}%;--d:${(3 + Math.random() * 3).toFixed(1)}s;--dl:${(Math.random() * 1.1).toFixed(2)}s;--s:${(5 + Math.random() * 7).toFixed(1)}px"></i>`;
+  }
+  f.innerHTML = `<div class="flash-deco">${deco}</div><div class="flash-inner"><div class="flash-cn">${sc.cn}</div><div class="flash-name">${sc.name}</div></div>`;
   setTimeout(() => f.classList.remove('show'), 900);
 }
 
@@ -4048,6 +4563,10 @@ function openGuide(){
     </div>`);
 }
 window.__close = closeModal;
+window.__legendBtn  = () => openLegend();
+window.__howtoBtn   = () => openHowto();
+window.__openSettings = () => { closeModal(); openSettings(); };
+window.__restartAsk  = () => { closeModal(); if (confirm('重新开始这一局？')) startGame({ intro:false }); };
 window.__restart = function(){ closeModal(); startGame(); };
 window.__guide = openGuide;
 
@@ -4061,7 +4580,9 @@ function openHowto(){
         <li><b>荒地只能种先锋。</b>苔藓、地衣能活在最贫瘠的土里 —— 它们会把荒地变成草地。</li>
         <li><b>看着它们长大。</b>每季结束，所有生物按自己的方式产出繁荣、养分、水。相邻的物种会互相影响。</li>
         <li><b>你种不下的生命，会自己来。</b>当条件凑齐（比如 3 株开花的植物），凤蝶就会飞进来。它们是图鉴里真正的奖励。</li>
-        <li><b>16 季之后结算。</b>达到 300 繁荣度为通关，420 为三星。</li>
+        <li><b>生物有寿命。</b>每株的生命值会被干旱扣减；超过「壮年期」后，每季有 20% 概率自然枯萎。枯萎后地块变成枯木，两季后腐烂成沃土。</li>
+        <li><b>场上卡满了怎么办。</b>手牌三张常驻基础行动：<b>松土</b>（荒地变草地）、<b>生长</b>（养分换繁荣）、<b>归根</b>（移除生物、地块变沃土）。场上拥挤时用它腾位置。</li>
+        <li><b>季节结束就结算。</b>达到你选定的目标繁荣度即可通关，超越目标线可以拿三星。</li>
       </ol>
       <p class="howto-tip">提示：河流与湿地会补水，别让湿度见底 —— 干裂的土地会让植物枯萎。</p>
     </div>`);
@@ -4137,7 +4658,7 @@ function startGame(opts){
   if (typeof opts === 'boolean') opts = { intro: opts };
   opts = opts || {};
   clearSave();
-  S = newState();
+  S = newState(opts.diff || pickedDiff(), opts.size || pickedSize());
   ui.sel = null; ui.busy = false; ui.picking = false; ui.dirty = {};
   bootUI();
   drawCards(BAL.handSize);
@@ -4249,15 +4770,15 @@ function bind(){
   $('#btnEnd').addEventListener('click', endSeason);
   $('#btnEndM').addEventListener('click', endSeason);
   $('#btnSheetM').addEventListener('click', openSheet);
-  $('#btnLegendM').addEventListener('click', openLegend);
+  const lgM = $('#btnLegendM'); if (lgM) lgM.addEventListener('click', openLegend);
   $('#btnGuide').addEventListener('click', openGuide);
   $('#btnLegend').addEventListener('click', openLegend);
   $('#btnHowto').addEventListener('click', openHowto);
-  $('#btnRestart').addEventListener('click', () => { if (confirm('重新开始这一局？')) startGame({ intro:false }); });
+  $('#btnRestart').addEventListener('click', openSettings);
 
   $('#btnStart').addEventListener('click', () => {
     initAudio();
-    startGame({ intro: true });
+    startGame({ intro: true, diff: diffChoice });
   });
   $('#btnContinue').addEventListener('click', () => {
     initAudio();
@@ -4265,7 +4786,7 @@ function bind(){
   });
   $('#btnNewRun').addEventListener('click', () => {
     initAudio();
-    startGame({ intro: false });
+    startGame({ intro: false, diff: diffChoice });
   });
   $('#btnHowto2').addEventListener('click', openHowto);
 
@@ -4294,6 +4815,7 @@ function bind(){
       if (i < S.hand.length) onCard(i);
       else if (i === S.hand.length) onBasic('till');
       else if (i === S.hand.length + 1) onBasic('grow');
+      else if (i === S.hand.length + 2) onBasic('harvest');
     }
   });
 }
@@ -4371,18 +4893,65 @@ function debugOverlay(){
 }
 
 function initTitle(){
+  // 「开始复苏」永远显示：难度与场域的选择不能被跳过
   if (hasSave()){
-    $('#btnStart').classList.add('hidden');
     $('#btnContinue').classList.remove('hidden');
-    $('#btnNewRun').classList.remove('hidden');
   }
+}
+
+/* ---------------- 难度选择 ---------------- */
+let diffChoice = 'normal';
+let sizeChoice = 6;
+function pickedDiff(){ return diffChoice; }
+function pickedSize(){ return sizeChoice; }
+
+function goalPreview(){
+  const d = DIFFICULTY[diffChoice] || DIFFICULTY.normal;
+  const scale = Math.pow((sizeChoice * sizeChoice) / 25, 0.5);
+  return { seasons: d.seasons, goal: Math.round(d.goal * scale / 10) * 10 };
+}
+
+function initDiffPick(){
+  const box = $('#diffPick');
+  const sbox = $('#sizePick');
+  const sync = () => {
+    if (box) box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.d === diffChoice));
+    if (sbox) sbox.querySelectorAll('button').forEach(x => x.classList.toggle('on', Number(x.dataset.s) === sizeChoice));
+    const g = goalPreview();
+    if ($('#tgSeasons')) $('#tgSeasons').textContent = g.seasons;
+    if ($('#tgGoal'))    $('#tgGoal').textContent = g.goal;
+  };
+  if (box) box.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => { diffChoice = b.dataset.d; sync(); });
+  });
+  if (sbox) sbox.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => { sizeChoice = Number(b.dataset.s); sync(); });
+  });
+  sync();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   $('#titleArt').innerHTML = titleArt();
   bind();
   initTitle();
+  initDiffPick();
   const q = location.search + location.hash;
+
+  // 测试钩子：用 #s5 / #s6 / #s7 指定场域；#debug 时把运行时错误显示在页面上
+  const sm = q.match(/s([567])/);
+  if (sm) sizeChoice = Number(sm[1]);
+  if (q.indexOf('touch') >= 0) IS_TOUCH = true;
+  if (q.indexOf('debug') >= 0){
+    const showErr = txt => {
+      const d = document.createElement('div');
+      d.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99999;background:#b3261e;color:#fff;font:12px/1.5 monospace;padding:6px 10px;max-width:100vw';
+      d.textContent = txt;
+      document.body.appendChild(d);
+    };
+    window.addEventListener('error', ev => showErr('JS ERROR: ' + ev.message + ' @' + (ev.lineno || '?')));
+    window.addEventListener('unhandledrejection', ev => showErr('PROMISE ERROR: ' + (ev.reason && ev.reason.message || ev.reason)));
+  }
+
   if (q.indexOf('auto') >= 0){
     startGame({ intro:false });
     const errs = autoPlay();
@@ -4402,6 +4971,9 @@ document.addEventListener('DOMContentLoaded', () => {
   else if (q.indexOf('draft') >= 0){ startGame({ intro:false }); demoBoard(); setTimeout(() => offerCards(3, null), 200); }
   else if (q.indexOf('evt') >= 0){ startGame({ intro:false }); demoBoard(); setTimeout(() => showEvent(null), 200); }
   else if (q.indexOf('sheet') >= 0){ startGame({ intro:false }); demoBoard(); setTimeout(openSheet, 200); }
+  else if (q.indexOf('settings') >= 0){ startGame({ intro:false }); demoBoard(); setTimeout(openSettings, 250); }
+  else if (q.indexOf('tap') >= 0){ startGame({ intro:false }); demoBoard(); setTimeout(() => { if (tileEls[7]) tileEls[7].click(); }, 300); }
+  else if (q.indexOf('tileinfo') >= 0){ startGame({ intro:false }); demoBoard(); setTimeout(() => showTileInfo(14), 250); }
   else if (q.indexOf('play') >= 0){ startGame({ intro:false }); }
   else if (q.indexOf('sres') >= 0){
     SRES_PIN = true;
@@ -4409,8 +4981,85 @@ document.addEventListener('DOMContentLoaded', () => {
     demoBoard();
     setTimeout(() => endSeason(), 120);
   }
+  if (q.indexOf('sweep') >= 0) setTimeout(selfTest, 200);
   if (q.indexOf('debug') >= 0) setTimeout(debugOverlay, 200);
 });
+
+/* ---------------- 自检（仅 #sweep） ---------------- */
+function selfTest(){
+  FAST_END = true;
+  AUTO_MODE = true;
+  const out = [];
+  const P = (name, cond) => out.push((cond ? 'OK  ' : 'FAIL ') + name);
+  const show = () => {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99999;background:#0d1b0d;color:#7f7;font:12px/1.6 monospace;padding:10px 12px;white-space:pre;border-radius:3px;max-width:96vw';
+    d.textContent = out.join('\n');
+    document.body.appendChild(d);
+  };
+  try {
+    startGame({ intro:false });
+    P('开局场域 ' + W + 'x' + H, W === H && W >= 5);
+
+    S.tiles[0].terrain = T.WATER;
+    S.tiles[1].terrain = T.MARSH;
+    S.tiles[2].terrain = T.GRASS;
+    S.tiles[3].terrain = T.MARSH;
+    S.tiles[3].c = { key:'t3', def:CARD_BY_ID['reed'], isVisitor:false, hp:2, maxHp:2, age:1, growth:0 };
+    S.sun = 99; S.nutrient = 99;
+    renderAll();
+
+    const vt = validTiles(CARD_BY_ID['drain']);
+    P('退水 可用于水域', vt.indexOf(0) >= 0);
+    P('退水 可用于湿地', vt.indexOf(1) >= 0);
+    P('退水 可用于有生物的湿地', vt.indexOf(3) >= 0);
+    P('退水 不能用于草地', vt.indexOf(2) < 0);
+
+    S.hand.unshift('drain'); playCard(0, 0);
+    P('水域变为草地', S.tiles[0].terrain === T.GRASS);
+    S.hand.unshift('drain'); playCard(0, 1);
+    P('湿地变为草地', S.tiles[1].terrain === T.GRASS);
+    P('水退后生物仍在', !!S.tiles[3].c);
+
+    const digTiles = validTiles(CARD_BY_ID['dig']);
+    P('掘塘仍可造水域', digTiles.length > 0);
+    S.hand.unshift('dig'); if (digTiles.length) playCard(0, digTiles[0]);
+
+    S.hand.unshift('moss');
+    const barren = S.tiles.findIndex(t => !t.c && t.terrain === T.BARREN);
+    const before = S.planted;
+    if (barren >= 0) playCard(0, barren);
+    P('可种下生物', S.planted === before + 1);
+
+    const gi = S.tiles.findIndex(t => t.c);
+    if (gi >= 0){
+      const g0 = S.tiles[gi].c.growth || 0;
+      ui.sel = { type:'basic', which:'grow' }; onTile(gi);
+      P('生长 繁荣+1', (S.tiles[gi].c.growth || 0) === g0 + 1);
+      ui.sel = { type:'basic', which:'harvest' }; onTile(gi);
+      P('归根 移除并变沃土', !S.tiles[gi].c && S.tiles[gi].terrain === T.LOAM);
+    }
+
+    let ok = true;
+    try { for (let k = 0; k < 4; k++){ S.sun = 99; endSeason(); } }
+    catch (e){ ok = false; out.push('FAIL 季节推进异常: ' + e.message); }
+    P('连续四季结算', ok);
+    P('季节计数正确(' + S.season + ')', S.season === 5);
+    P('光能不超过上限', S.sun <= S.sunMax);
+    P('繁荣非负', S.vitality >= 0);
+    P('湿度 0-100', S.water >= 0 && S.water <= BAL.waterMax);
+
+    saveGame();
+    const v0 = S.vitality, s0 = S.season, n0 = S.tiles.length;
+    P('读档成功', loadGame() === true);
+    P('读档 繁荣一致', S.vitality === v0);
+    P('读档 季节一致', S.season === s0);
+    P('读档 格子数一致', S.tiles.length === n0);
+  } catch (e){
+    out.push('FAIL 脚本异常: ' + e.message);
+  }
+  show();
+}
 
 /* ---------------- 演示用：布置一块成熟的生境 ---------------- */
 function demoBoard(){
